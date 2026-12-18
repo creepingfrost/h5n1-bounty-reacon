@@ -2,7 +2,7 @@
 
 Osobní, self-hosted výzkumná platforma pro autorizovaný bug bounty a bezpečnostní výzkum.
 
-> Stav: plánování a specifikace. Dokumentace neznamená, že jsou moduly implementované nebo ověřené.
+> Stav: první implementační základ Model Centeru; ostatní hlavní moduly zůstávají ve fázi specifikace.
 
 ## Principy
 - Authorization first: aktivní testování pouze v ověřeném scope.
@@ -19,6 +19,7 @@ Osobní, self-hosted výzkumná platforma pro autorizovaný bug bounty a bezpeč
 - [Architektura](docs/ARCHITECTURE.md)
 - [Bezpečnostní model](docs/SECURITY_MODEL.md)
 - [Rozhodnutí a otevřené otázky](docs/DECISIONS.md)
+- [Model Center](docs/MODEL_CENTER.md)
 
 ## Cíl MVP
 1. Bezpečné lokální spuštění na Windows.
