@@ -31,6 +31,14 @@ def test_scope_accepts_explicit_wildcard_subdomain_only():
     with pytest.raises(ScopeDenied):
         guardian.authorize(req("example.net"), policy)
 
+def test_scope_rejects_malformed_wildcard():
+    with pytest.raises(ScopeDenied):
+        ScopeGuardian(public_resolver).authorize(req(), grant(wildcard_domains=["*example.com"]))
+
+def test_scope_rejects_wildcard_in_exact_list():
+    with pytest.raises(ScopeDenied):
+        ScopeGuardian(public_resolver).authorize(req(), grant(exact_domains=["*.example.com"]))
+
 def test_scope_rejects_unlisted_domain():
     with pytest.raises(ScopeDenied):
         ScopeGuardian(public_resolver).authorize(req("evil.example.net"), grant())
@@ -73,11 +81,18 @@ def test_scope_rejects_non_http_scheme():
         ScopeGuardian(public_resolver).authorize(req("ftp://example.com"), grant())
 
 @pytest.mark.parametrize("target", [
-    "https://example.com/admin", "https://example.com/?next=other", "https://example.com:8443"
+    "https://example.com/admin", "https://example.com/?next=other",
+    "https://example.com:8443", "https://example.com:invalid"
 ])
 def test_scope_rejects_path_query_and_nonstandard_port(target):
     with pytest.raises(ScopeDenied):
         ScopeGuardian(public_resolver).authorize(req(target), grant())
+
+def test_scope_rejects_invalid_dns_address():
+    def invalid(host, port, type):
+        return [(None, None, None, None, ("not-an-ip", port))]
+    with pytest.raises(ScopeDenied):
+        ScopeGuardian(invalid).authorize(req(), grant())
 
 def test_audit_hash_chain_detects_tampering(tmp_path: Path):
     path = tmp_path / "audit.jsonl"
@@ -95,3 +110,12 @@ def test_audit_chain_refuses_malformed_line(tmp_path: Path):
     path.write_text('{"broken": true}\n')
     with pytest.raises(RuntimeError):
         HashChainAudit(path)
+
+def test_audit_chain_serializes_concurrent_threads(tmp_path: Path):
+    from concurrent.futures import ThreadPoolExecutor
+    path = tmp_path / "audit.jsonl"
+    audit = HashChainAudit(path)
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        list(pool.map(lambda index: audit.append({"index": index}), range(40)))
+    recovered = HashChainAudit(path)
+    assert recovered._last_hash == audit._last_hash
