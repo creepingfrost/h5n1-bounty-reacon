@@ -1,6 +1,6 @@
 # RabbitHollow — plán vývoje
 
-**Verze:** 0.2 · **Stav:** první implementační iterace Model Centeru
+**Verze:** 0.3 · **Stav:** chat UI a 3D companion runtime foundation
 
 ## Produktový cíl
 Uživatel zadá bounty program přirozeným jazykem. Systém načte pravidla, ověří scope, navrhne plán, provede povolený výzkum, zaznamená skutečné aktivity a vytvoří report s důkazy. Běžné ovládání probíhá přes chat, nikoli terminál.
@@ -15,7 +15,8 @@ Uživatel zadá bounty program přirozeným jazykem. Systém načte pravidla, ov
 
 ## Fáze 1 — host a provozní základ
 - [ ] PowerShell 7 launcher: install, start, open, status, stop, doctor.
-- [ ] Lokální API a web UI.
+- [x] Základ React/TypeScript/Vite chat UI.
+- [ ] Lokální API napojené na UI.
 - [ ] Interní identita bez e-mailu a telefonu; Argon2id.
 - [ ] QR pairing zařízení a možnost revoke.
 - [ ] Session manager, watchdog a backendový deadline.
@@ -92,6 +93,20 @@ Mobile: MobSF, JADX, apktool, Frida. Binary: Ghidra, Rizin, angr. CTI: MISP, Ope
 - [ ] Model Doctor s allowlistem bezpečných oprav a rollbackem.
 - [ ] UI karta s průběhem instalace a skutečným stavem modelu.
 - [ ] Model Router a směrování úloh podle ověřených schopností.
+
+## Fáze 10 — 3D Companion
+- [x] Chat UI layout a Three.js runtime foundation.
+- [x] Kontrakt stavů agenta a mapování událostí na animace.
+- [x] GLB loader, AnimationMixer a přechody animací.
+- [x] Explicitní chybový stav bez falešné náhradní postavy.
+- [x] Art direction a specifikace produkčního assetu.
+- [ ] Vytvořit high-quality stylized 3D character podle spritesheetu.
+- [ ] Retopology, UV, PBR materiály a rig těla/obličeje/uší/pláště.
+- [ ] Idle, blink, thinking, talk, research, alert, warning, celebrate.
+- [ ] Export a optimalizace GLB.
+- [ ] Napojit reálné backend eventy na companion state.
+- [ ] Ověřit desktop i Android výkon a animace.
+**Výstup:** stabilní herní 3D postava integrovaná do LLM chatu.
 
 ## Kritéria dokončení MVP
 - Aktivní testování nelze provést mimo autorizovaný scope.
