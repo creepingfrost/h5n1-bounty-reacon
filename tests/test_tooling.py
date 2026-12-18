@@ -1,7 +1,9 @@
+import asyncio
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 import pytest
 from rabbithollow.tooling.audit import HashChainAudit
+from rabbithollow.tooling.gateway import ToolGateway
 from rabbithollow.tooling.contracts import ScopeGrant, ToolRequest
 from rabbithollow.tooling.scope_guardian import ScopeDenied, ScopeGuardian
 
@@ -119,3 +121,25 @@ def test_audit_chain_serializes_concurrent_threads(tmp_path: Path):
         list(pool.map(lambda index: audit.append({"index": index}), range(40)))
     recovered = HashChainAudit(path)
     assert recovered._last_hash == audit._last_hash
+
+@pytest.mark.asyncio
+async def test_gateway_reader_bounds_captured_output(monkeypatch):
+    monkeypatch.setattr(ToolGateway, "OUTPUT_LIMIT", 32)
+    stream = asyncio.StreamReader()
+    stream.feed_data(b"x" * 100)
+    stream.feed_eof()
+    result = await ToolGateway._read_bounded(stream)
+    assert result.startswith(b"x" * 32)
+    assert result.endswith(b"[OUTPUT TRUNCATED]")
+    assert len(result) < 64
+
+def test_audit_instance_fails_closed_after_write_error(tmp_path: Path, monkeypatch):
+    import rabbithollow.tooling.audit as audit_module
+    audit = HashChainAudit(tmp_path / "audit.jsonl")
+    def fail_fsync(_fd):
+        raise OSError("simulated disk failure")
+    monkeypatch.setattr(audit_module.os, "fsync", fail_fsync)
+    with pytest.raises(OSError):
+        audit.append({"event": "will-fail"})
+    with pytest.raises(RuntimeError):
+        audit.append({"event": "must-not-continue"})
