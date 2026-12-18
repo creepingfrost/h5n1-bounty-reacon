@@ -2,7 +2,7 @@
 
 Osobní, self-hosted výzkumná platforma pro autorizovaný bug bounty a bezpečnostní výzkum.
 
-> Stav: první implementační základ Model Centeru; ostatní hlavní moduly zůstávají ve fázi specifikace.
+> Stav: první implementační základy Model Centeru a chatového UI; agent ani 3D companion zatím nejsou dokončené.
 
 ## Principy
 - Authorization first: aktivní testování pouze v ověřeném scope.
@@ -20,6 +20,7 @@ Osobní, self-hosted výzkumná platforma pro autorizovaný bug bounty a bezpeč
 - [Bezpečnostní model](docs/SECURITY_MODEL.md)
 - [Rozhodnutí a otevřené otázky](docs/DECISIONS.md)
 - [Model Center](docs/MODEL_CENTER.md)
+- [3D Companion](docs/COMPANION.md)
 
 ## Cíl MVP
 1. Bezpečné lokální spuštění na Windows.
