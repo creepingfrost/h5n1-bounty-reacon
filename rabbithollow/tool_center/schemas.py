@@ -11,7 +11,7 @@ class ToolInstallStatus(StrEnum):
 class ToolArtifact(BaseModel):
     model_config = ConfigDict(extra="forbid")
     asset_by_platform: dict[str, str]
-    executable_by_platform: dict[str, str]
+    artifact_path_by_platform: dict[str, str]
     max_bytes: int = Field(default=250_000_000, ge=1, le=2_000_000_000)
 
 class ToolManifest(BaseModel):
@@ -39,7 +39,7 @@ class ToolInstallResult(BaseModel):
     status: ToolInstallStatus
     version: str | None = None
     path: str | None = None
-    executable: str | None = None
+    artifact_path: str | None = None
     sha256: str | None = None
     message: str
 
