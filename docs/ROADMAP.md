@@ -1,6 +1,6 @@
 # RabbitHollow — plán vývoje
 
-**Verze:** 0.3 · **Stav:** chat UI a 3D companion runtime foundation
+**Verze:** 0.4 · **Stav:** chat UI, Model Center základ a první Tool Gateway/Scope Guardian foundation
 
 ## Produktový cíl
 Uživatel zadá bounty program přirozeným jazykem. Systém načte pravidla, ověří scope, navrhne plán, provede povolený výzkum, zaznamená skutečné aktivity a vytvoří report s důkazy. Běžné ovládání probíhá přes chat, nikoli terminál.
@@ -8,10 +8,9 @@ Uživatel zadá bounty program přirozeným jazykem. Systém načte pravidla, ov
 ## Fáze 0 — specifikace a výběr nástrojů
 - [ ] Ověřit repozitáře, licence, release, závislosti a schopnosti kandidátů.
 - [ ] Deduplikovat katalog a oddělit nástroje od pouhých schopností.
-- [ ] Vytvořit Arsenal Registry.
+- [ ] Arsenal Registry s verzemi, checksums a capability metadata.
 - [ ] Připravit laboratorní benchmarky pro web, API, fuzzing a source-code analýzu.
 - [ ] Otestovat lokální modely a jejich strukturované tool calling.
-**Výstup:** schválený katalog a architektonická specifikace.
 
 ## Fáze 1 — host a provozní základ
 - [ ] PowerShell 7 launcher: install, start, open, status, stop, doctor.
@@ -22,21 +21,28 @@ Uživatel zadá bounty program přirozeným jazykem. Systém načte pravidla, ov
 - [ ] Session manager, watchdog a backendový deadline.
 - [ ] Append-only audit a hash chain.
 - [ ] Emergency STOP s potvrzením hostitele.
-**Výstup:** bezpečný lokální host, identity, audit a ovládání.
 
 ## Fáze 2 — Bounty Intelligence a Scope Guardian
+- [x] Typovaný scope grant s expirací, snapshot hashem a allowlistem nástrojů.
+- [x] Přesná doménová a explicitní wildcard kontrola.
+- [x] DNS kontrola a blokace privátních/neveřejných IP odpovědí.
 - [ ] Import programu a extrakce scope, exclusions, technik a limitů.
-- [ ] Uložení zdroje, času, verze a hashe pravidel.
-- [ ] Ruční potvrzení nejednoznačných pravidel.
-- [ ] Krátkodobá autorizace svázaná s programem, scope snapshotem a session.
-- [ ] Kontrola cíle a operace před každým tool callem.
-- [ ] Egress enforcement ve worker síti.
-**Výstup:** žádné aktivní testování bez ověřené autorizace.
+- [ ] Podepsané krátkodobé autorizace svázané s programem a session.
+- [ ] Ochrana proti DNS rebinding/TOCTOU v egress proxy.
+- [ ] Kontrola každé operace a redirectu na síťové hranici.
+**Poznámka:** DNS pre-check není egress firewall a sám o sobě neautorizuje produkční bounty testování.
 
 ## Fáze 3 — Tool Gateway a první externí arzenál
-První integrační vlna: Subfinder, Amass, dnsx, httpx, Katana, Nmap, Nuclei, OWASP ZAP, ffuf, Gitleaks, Semgrep/OpenGrep, Schemathesis, SQLmap v omezeném profilu a Interactsh podle pravidel programu.
-
-Každý adapter má typované vstupy/výstupy, pinovanou verzi, checksum, licenční manifest, timeouty, resource limity, scope enforcement a audit.
+- [x] Lokální Tool Registry a validované manifesty.
+- [x] Typovaný požadavek a výsledek nástroje.
+- [x] Subprocess bez shellu a bez caller-supplied executable.
+- [x] Úzký adapter pro HTTP metadata probe; katalogové nástroje jsou defaultně vypnuté.
+- [x] Write-ahead hash-chain audit před spuštěním.
+- [x] Negativní testy scope a integrity auditu.
+- [ ] Ověřit a připnout konkrétní release a checksum každého nástroje.
+- [ ] Dokončit adaptery pro Subfinder, Amass, dnsx, httpx, Katana, Nmap, Nuclei, OWASP ZAP, ffuf, Gitleaks, Semgrep/OpenGrep a Schemathesis.
+- [ ] Worker izolace, resource quotas, process-tree cleanup a egress enforcement.
+- [ ] Redakce secrets, limity výstupů a normalizace výsledků.
 
 ## Fáze 4 — vlastní RabbitHollow Intelligence
 1. RH-001 Scope Guardian
@@ -58,6 +64,7 @@ Každý adapter má typované vstupy/výstupy, pinovanou verzi, checksum, licen�
 
 ## Fáze 5 — orchestrátor a autonomní výzkum
 - [ ] Chat → typovaný plán → policy check → Tool Gateway.
+- [ ] Model tool calling pouze přes registrované capabilities.
 - [ ] Stav a rozhodnutí ukládat průběžně.
 - [ ] Každý výsledek propojit s důkazy.
 - [ ] Neověřené výsledky označovat jako hypotézy.
@@ -76,7 +83,6 @@ Každý adapter má typované vstupy/výstupy, pinovanou verzi, checksum, licen�
 - [ ] Lokální modely a databáze.
 - [ ] Vzdálený přístup přes Tailscale nebo WireGuard.
 - [ ] Žádné veřejně vystavené API porty.
-- [ ] Rozlišovat lokální funkce od funkcí vyžadujících internet.
 
 ## Fáze 8 — rozšířený arzenál a benchmarky
 Mobile: MobSF, JADX, apktool, Frida. Binary: Ghidra, Rizin, angr. CTI: MISP, OpenCTI, YARA, Sigma. Cloud: Prowler, Trivy, Grype, Kubescape. Fuzzing: AFL++, LibAFL, Honggfuzz, boofuzz. AI security: garak, PyRIT, promptfoo.
@@ -102,21 +108,18 @@ Mobile: MobSF, JADX, apktool, Frida. Binary: Ghidra, Rizin, angr. CTI: MISP, Ope
 - [x] Art direction a specifikace produkčního assetu.
 - [ ] Vytvořit high-quality stylized 3D character podle spritesheetu.
 - [ ] Retopology, UV, PBR materiály a rig těla/obličeje/uší/pláště.
-- [ ] Idle, blink, thinking, talk, research, alert, warning, celebrate.
-- [ ] Export a optimalizace GLB.
-- [ ] Napojit reálné backend eventy na companion state.
-- [ ] Ověřit desktop i Android výkon a animace.
-**Výstup:** stabilní herní 3D postava integrovaná do LLM chatu.
+- [ ] Animace a napojení na reálné backend eventy.
+- [ ] Ověřit desktop i Android výkon.
 
-## Kritéria dokončení MVP
-- Aktivní testování nelze provést mimo autorizovaný scope.
-- Každá operace má auditní záznam.
-- STOP skutečně zastaví workery a vrátí potvrzení.
-- Deadline je vynucen backendem.
-- Report obsahuje skutečné důkazy.
-- Hypotézy nejsou vydávány za potvrzené nálezy.
-- Uživatel nemusí běžně ovládat systém přes terminál.
-- Model se označí jako READY až po úspěšném inference testu.
+## Kritéria pro první bounty pilot
+- Ověřená pravidla a podepsaný scope grant.
+- Egress enforcement ve worker síti; DNS pre-check nestačí.
+- Všechny aktivní operace přes Tool Gateway.
+- Každá operace má write-ahead audit.
+- STOP a deadline skutečně ukončují worker procesy.
+- Evidence obsahuje původní výstupy a provenance.
+- Report rozlišuje hypotézu a potvrzený nález.
+- Pilot začíná s ručním schválením plánu a citlivých operací.
 
 ## Rizika
 Licence a aktuální stav nástrojů musí být ověřeny před přijetím. Bounty programy mohou zakazovat automatizaci či konkrétní techniky. Lokální model nemusí zvládnout složité plánování bez deterministických komponent. Výdělek z bounty není garantovaný.
