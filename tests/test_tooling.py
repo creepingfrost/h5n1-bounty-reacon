@@ -72,6 +72,13 @@ def test_scope_rejects_non_http_scheme():
     with pytest.raises(ScopeDenied):
         ScopeGuardian(public_resolver).authorize(req("ftp://example.com"), grant())
 
+@pytest.mark.parametrize("target", [
+    "https://example.com/admin", "https://example.com/?next=other", "https://example.com:8443"
+])
+def test_scope_rejects_path_query_and_nonstandard_port(target):
+    with pytest.raises(ScopeDenied):
+        ScopeGuardian(public_resolver).authorize(req(target), grant())
+
 def test_audit_hash_chain_detects_tampering(tmp_path: Path):
     path = tmp_path / "audit.jsonl"
     audit = HashChainAudit(path)
