@@ -1,6 +1,6 @@
 # RabbitHollow — plán vývoje
 
-**Verze:** 0.4 · **Stav:** chat UI, Model Center základ a první Tool Gateway/Scope Guardian foundation
+**Verze:** 0.5 · **Stav:** chat UI, Model Center foundation a Tool Gateway prototype
 
 ## Produktový cíl
 Uživatel zadá bounty program přirozeným jazykem. Systém načte pravidla, ověří scope, navrhne plán, provede povolený výzkum, zaznamená skutečné aktivity a vytvoří report s důkazy. Běžné ovládání probíhá přes chat, nikoli terminál.
@@ -24,8 +24,8 @@ Uživatel zadá bounty program přirozeným jazykem. Systém načte pravidla, ov
 
 ## Fáze 2 — Bounty Intelligence a Scope Guardian
 - [x] Typovaný scope grant s expirací, snapshot hashem a allowlistem nástrojů.
-- [x] Přesná doménová a explicitní wildcard kontrola.
-- [x] DNS kontrola a blokace privátních/neveřejných IP odpovědí.
+- [x] Exact domény a striktní wildcard formát.
+- [x] DNS pre-check a blokace privátních/neveřejných IP odpovědí.
 - [ ] Import programu a extrakce scope, exclusions, technik a limitů.
 - [ ] Podepsané krátkodobé autorizace svázané s programem a session.
 - [ ] Ochrana proti DNS rebinding/TOCTOU v egress proxy.
@@ -36,13 +36,15 @@ Uživatel zadá bounty program přirozeným jazykem. Systém načte pravidla, ov
 - [x] Lokální Tool Registry a validované manifesty.
 - [x] Typovaný požadavek a výsledek nástroje.
 - [x] Subprocess bez shellu a bez caller-supplied executable.
-- [x] Úzký adapter pro HTTP metadata probe; katalogové nástroje jsou defaultně vypnuté.
-- [x] Write-ahead hash-chain audit před spuštěním.
-- [x] Negativní testy scope a integrity auditu.
+- [x] Úzký HTTPS metadata adapter; ostatní nástroje zůstávají vypnuté.
+- [x] Write-ahead hash-chain audit s fsync a fail-stop při chybě zápisu.
+- [x] Linux process group, timeout, dočasný pracovní adresář a omezení stdout/stderr.
+- [x] Negativní testy scope a integrity auditu včetně souběžných appendů jedné instance.
+- [ ] CI musí potvrdit úspěšný běh testů.
 - [ ] Ověřit a připnout konkrétní release a checksum každého nástroje.
 - [ ] Dokončit adaptery pro Subfinder, Amass, dnsx, httpx, Katana, Nmap, Nuclei, OWASP ZAP, ffuf, Gitleaks, Semgrep/OpenGrep a Schemathesis.
-- [ ] Worker izolace, resource quotas, process-tree cleanup a egress enforcement.
-- [ ] Redakce secrets, limity výstupů a normalizace výsledků.
+- [ ] Skutečná VM/kontejner izolace, cgroups, read-only filesystem a egress enforcement.
+- [ ] Centrální audit pro více procesů, secret redaction a normalizace výsledků.
 
 ## Fáze 4 — vlastní RabbitHollow Intelligence
 1. RH-001 Scope Guardian
@@ -89,7 +91,7 @@ Mobile: MobSF, JADX, apktool, Frida. Binary: Ghidra, Rizin, angr. CTI: MISP, Ope
 
 ## Fáze 9 — Model Center
 - [x] Lokální katalog modelů a validace manifestu.
-- [x] Bezpečné stahování do staging adresáře.
+- [x] Bezpečné stažení do staging adresáře.
 - [x] Kontrola SHA-256 pro definované artefakty.
 - [x] API katalogu, instalace a základní diagnostiky.
 - [x] Základní testy instalačního workflow.
