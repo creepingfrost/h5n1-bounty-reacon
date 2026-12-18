@@ -21,7 +21,7 @@
       "license_url": "https://github.com/skylot/jadx/blob/v1.5.7/LICENSE",
       "description": "Lokální dekompilace Android APK/DEX. Pouze statická analýza lokálních souborů.",
       "use_profile": "local_static_analysis",
-      "enabled": true
+      "installable": true
     },
     {
       "id": "apktool",
@@ -45,7 +45,7 @@
       "license_url": "https://github.com/iBotPeaches/Apktool/blob/v3.0.3/LICENSE",
       "description": "Dekompilace a analýza APK. Vyžaduje samostatně instalovanou Javu; zatím pouze stažení ověřeného JAR.",
       "use_profile": "local_static_analysis",
-      "enabled": true
+      "installable": true
     },
     {
       "id": "gitleaks",
@@ -69,7 +69,7 @@
       "license_url": "https://github.com/gitleaks/gitleaks/blob/v8.30.1/LICENSE",
       "description": "Lokální detekce tajemství v repozitářích a souborech. Není určen pro skenování cizích systémů.",
       "use_profile": "local_static_analysis",
-      "enabled": true
+      "installable": true
     }
   ]
 }
