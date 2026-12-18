@@ -1,12 +1,13 @@
 import hashlib
 import json
+import os
 import threading
 import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 
 class HashChainAudit:
-    """Append-only JSONL hash chain; corruption is detected and never silently skipped."""
+    """Single-writer append-only JSONL hash chain with integrity verification."""
     def __init__(self, path: Path):
         self.path = path
         self.path.parent.mkdir(parents=True, exist_ok=True)
@@ -25,8 +26,8 @@ class HashChainAudit:
                     if record.get("previous_hash") != previous:
                         raise ValueError("previous_hash mismatch")
                     canonical = json.dumps(record, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
-                    expected = hashlib.sha256(canonical.encode()).hexdigest()
-                    if digest != expected:
+                    expected = hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+                    if not isinstance(digest, str) or not hashlib.compare_digest(digest, expected):
                         raise ValueError("record hash mismatch")
                     previous = digest
                 except Exception as exc:
@@ -42,10 +43,20 @@ class HashChainAudit:
                 "event": event,
             }
             canonical = json.dumps(body, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
-            digest = hashlib.sha256(canonical.encode()).hexdigest()
+            digest = hashlib.sha256(canonical.encode("utf-8")).hexdigest()
             record = {**body, "hash": digest}
-            with self.path.open("a", encoding="utf-8") as stream:
-                stream.write(json.dumps(record, ensure_ascii=False) + "\n")
-                stream.flush()
+            encoded = (json.dumps(record, ensure_ascii=False, separators=(",", ":")) + "\n").encode("utf-8")
+            descriptor = os.open(self.path, os.O_WRONLY | os.O_CREAT | os.O_APPEND, 0o600)
+            try:
+                with os.fdopen(descriptor, "ab", closefd=True) as stream:
+                    written = stream.write(encoded)
+                    if written != len(encoded):
+                        raise OSError("Neúplný zápis auditního záznamu.")
+                    stream.flush()
+                    os.fsync(stream.fileno())
+            except Exception:
+                # The chain is now potentially incomplete. Prevent this instance from continuing.
+                self._last_hash = None
+                raise
             self._last_hash = digest
             return body["event_id"]
