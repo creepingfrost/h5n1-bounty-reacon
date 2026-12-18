@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Activity, AlertTriangle, Bot, Clock3, Cpu, Heart, Monitor, ShieldCheck, Terminal, X } from "lucide-react";
+import { Activity, AlertTriangle, Bot, Heart, Monitor, ShieldCheck, Terminal, X } from "lucide-react";
 import "./pocket-swarm.css";
 
 type Screen = "status" | "agents" | "activity" | "findings";
