@@ -12,7 +12,7 @@
           "windows_x64": "jadx-gui-1.5.7-with-jre-win.zip",
           "linux_x64": "jadx-1.5.7.zip"
         },
-        "executable_by_platform": {
+        "artifact_path_by_platform": {
           "windows_x64": "bin/jadx.bat",
           "linux_x64": "bin/jadx"
         }
