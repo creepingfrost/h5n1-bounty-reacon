@@ -1,0 +1,33 @@
+# RabbitHollow
+
+Osobní, self-hosted výzkumná platforma pro autorizovaný bug bounty a bezpečnostní výzkum.
+
+> Stav: plánování a specifikace. Dokumentace neznamená, že jsou moduly implementované nebo ověřené.
+
+## Principy
+- Authorization first: aktivní testování pouze v ověřeném scope.
+- LLM plánuje; deterministický Scope Guardian rozhoduje o oprávnění.
+- Vlastní analytické moduly jsou stejně důležité jako externí nástroje.
+- Evidence over claims: reporty vycházejí ze skutečných událostí workerů.
+- Fail closed: při selhání autorizace, egress nebo auditu se aktivní práce zastaví.
+- Local-first: Windows PC je hostitel, Android je ovládací a monitorovací klient.
+- Nástroje vybíráme podle funkčnosti a přínosu, nikoli popularity.
+
+## Dokumentace
+- [Plán vývoje](docs/ROADMAP.md)
+- [Arzenál](docs/ARSENAL.md)
+- [Architektura](docs/ARCHITECTURE.md)
+- [Bezpečnostní model](docs/SECURITY_MODEL.md)
+- [Rozhodnutí a otevřené otázky](docs/DECISIONS.md)
+
+## Cíl MVP
+1. Bezpečné lokální spuštění na Windows.
+2. Interní identita a párování Android zařízení.
+3. Import bounty programu a ověřitelný scope snapshot.
+4. Deterministická autorizace každé aktivní operace.
+5. Externí nástroje přes jednotné adaptéry.
+6. Vlastní evidence, korelace a validace.
+7. Auditovatelná session, backendový deadline a nouzový STOP.
+8. Report s reprodukovatelnými důkazy.
+
+RabbitHollow není neomezený scanner libovolných cílů a negarantuje příjem z bounty.
