@@ -45,7 +45,7 @@ def test_install_verifies_digest_and_never_enables_tool(tmp_path,monkeypatch):
     monkeypatch.setattr(installer,"platform_key",lambda:"linux_x64")
     result=installer.install("demo-tool",accept_license=True)
     assert result.status.value=="installed"
-    assert Path(result.executable).read_bytes()==b"binary"
+    assert Path(result.artifact_path).read_bytes()==b"binary"
     assert Path(result.executable).stat().st_mode & 0o100
     assert (Path(result.path)/".rabbithollow-tool.json").is_file()
 
