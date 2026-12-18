@@ -1,6 +1,8 @@
 import asyncio
 import os
 import shutil
+import signal
+import tempfile
 import uuid
 from datetime import datetime, timezone
 from pathlib import Path
@@ -11,9 +13,12 @@ from .registry import ToolRegistry
 from .scope_guardian import ScopeGuardian
 
 class ToolGateway:
-    """Controlled executor: fixed adapters, no shell and no caller-supplied executable."""
+    """Linux-worker executor: fixed adapters, no shell and bounded process output."""
+    OUTPUT_LIMIT = 256 * 1024
+
     def __init__(self, registry: ToolRegistry, guardian: ScopeGuardian, audit: HashChainAudit,
-                 grants: dict[str, ScopeGrant], executable_roots: tuple[Path, ...] = (Path("/usr/bin"), Path("/usr/local/bin"))):
+                 grants: dict[str, ScopeGrant],
+                 executable_roots: tuple[Path, ...] = (Path("/usr/bin"), Path("/usr/local/bin"))):
         self.registry, self.guardian, self.audit, self.grants = registry, guardian, audit, grants
         self.executable_roots = tuple(p.resolve() for p in executable_roots)
 
@@ -28,11 +33,43 @@ class ToolGateway:
             raise PermissionError("Binární soubor není spustitelný.")
         return str(path)
 
+    @classmethod
+    async def _read_bounded(cls, stream: asyncio.StreamReader) -> bytes:
+        chunks: list[bytes] = []
+        total = 0
+        while chunk := await stream.read(16 * 1024):
+            remaining = cls.OUTPUT_LIMIT - total
+            if remaining > 0:
+                kept = chunk[:remaining]
+                chunks.append(kept)
+                total += len(kept)
+        data = b"".join(chunks)
+        return data + (b"\n[OUTPUT TRUNCATED]" if total >= cls.OUTPUT_LIMIT else b"")
+
+    @staticmethod
+    async def _terminate_group(process: asyncio.subprocess.Process) -> None:
+        if process.returncode is not None:
+            return
+        try:
+            if os.name == "posix":
+                os.killpg(process.pid, signal.SIGKILL)
+            else:
+                process.kill()
+        except ProcessLookupError:
+            pass
+        try:
+            await asyncio.wait_for(process.wait(), timeout=5)
+        except asyncio.TimeoutError:
+            pass
+
     async def execute(self, request: ToolRequest) -> ToolResult:
         request_id = str(uuid.uuid4())
         started = datetime.now(timezone.utc)
         event_id = None
+        process = None
         try:
+            if os.name != "posix":
+                raise RuntimeError("Tool worker musí běžet v izolovaném Linux prostředí.")
             grant = self.grants.get(request.session_id)
             if grant is None:
                 raise PermissionError("Session nemá platnou scope autorizaci.")
@@ -56,36 +93,51 @@ class ToolGateway:
                 if value:
                     argv.append(flag_map[key])
 
-            # Write-ahead audit: if this fails, the process is never started.
             event_id = self.audit.append({"phase": "tool.start", "request_id": request_id,
                 "session_id": request.session_id, "authorization_id": grant.authorization_id,
                 "scope_snapshot": grant.snapshot_sha256, "tool_id": definition.id,
                 "target": host, "operation": request.operation, "argv": argv[1:]})
-            process = await asyncio.create_subprocess_exec(*argv, stdout=asyncio.subprocess.PIPE,
-                                                            stderr=asyncio.subprocess.PIPE)
-            try:
-                stdout, stderr = await asyncio.wait_for(process.communicate(), timeout=request.timeout_seconds)
-            except asyncio.TimeoutError:
-                process.kill()
-                await process.wait()
-                raise TimeoutError("Nástroj překročil časový limit.")
+
+            with tempfile.TemporaryDirectory(prefix="rh-worker-") as workdir:
+                env = {"PATH": "/usr/bin:/usr/local/bin", "HOME": workdir, "LANG": "C.UTF-8"}
+                process = await asyncio.create_subprocess_exec(
+                    *argv, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE,
+                    cwd=workdir, env=env, start_new_session=True,
+                )
+                stdout_task = asyncio.create_task(self._read_bounded(process.stdout))
+                stderr_task = asyncio.create_task(self._read_bounded(process.stderr))
+                try:
+                    await asyncio.wait_for(process.wait(), timeout=request.timeout_seconds)
+                    stdout, stderr = await asyncio.gather(stdout_task, stderr_task)
+                except (asyncio.TimeoutError, asyncio.CancelledError):
+                    await self._terminate_group(process)
+                    for task in (stdout_task, stderr_task):
+                        if not task.done():
+                            task.cancel()
+                    await asyncio.gather(stdout_task, stderr_task, return_exceptions=True)
+                    raise
             result = ToolResult(request_id=request_id, status="completed" if process.returncode == 0 else "failed",
-                                exit_code=process.returncode, stdout=stdout.decode(errors="replace")[-20000:],
-                                stderr=stderr.decode(errors="replace")[-8000:], started_at=started,
+                                exit_code=process.returncode, stdout=stdout.decode(errors="replace"),
+                                stderr=stderr.decode(errors="replace"), started_at=started,
                                 finished_at=datetime.now(timezone.utc), audit_event_id=event_id)
             self.audit.append({"phase": "tool.finish", "request_id": request_id,
                                "status": result.status, "exit_code": result.exit_code})
             return result
+        except asyncio.CancelledError:
+            if process is not None:
+                await self._terminate_group(process)
+            try:
+                self.audit.append({"phase": "tool.cancelled", "request_id": request_id,
+                                   "session_id": request.session_id, "tool_id": request.tool_id})
+            finally:
+                raise
         except Exception as exc:
             result = ToolResult(request_id=request_id,
                 status="denied" if isinstance(exc, PermissionError) else "failed",
                 stderr=f"{type(exc).__name__}: {exc}", started_at=started,
                 finished_at=datetime.now(timezone.utc), audit_event_id=event_id)
-            try:
-                self.audit.append({"phase": "tool.reject_or_error", "request_id": request_id,
-                                   "session_id": request.session_id, "tool_id": request.tool_id,
-                                   "target": request.target, "status": result.status,
-                                   "error": result.stderr[:1000]})
-            except Exception:
-                pass
+            self.audit.append({"phase": "tool.reject_or_error", "request_id": request_id,
+                               "session_id": request.session_id, "tool_id": request.tool_id,
+                               "target": request.target, "status": result.status,
+                               "error": result.stderr[:1000]})
             return result
