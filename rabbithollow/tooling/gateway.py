@@ -48,12 +48,12 @@ class ToolGateway:
 
     @staticmethod
     async def _terminate_group(process: asyncio.subprocess.Process) -> None:
-        if process.returncode is not None:
-            return
+        # Kill the process group even if its leader already exited: descendants may
+        # still hold inherited stdout/stderr pipes open.
         try:
             if os.name == "posix":
                 os.killpg(process.pid, signal.SIGKILL)
-            else:
+            elif process.returncode is None:
                 process.kill()
         except ProcessLookupError:
             pass
@@ -106,15 +106,19 @@ class ToolGateway:
                 )
                 stdout_task = asyncio.create_task(self._read_bounded(process.stdout))
                 stderr_task = asyncio.create_task(self._read_bounded(process.stderr))
+                wait_task = asyncio.create_task(process.wait())
                 try:
-                    await asyncio.wait_for(process.wait(), timeout=request.timeout_seconds)
-                    stdout, stderr = await asyncio.gather(stdout_task, stderr_task)
+                    await asyncio.wait_for(
+                        asyncio.gather(wait_task, stdout_task, stderr_task),
+                        timeout=request.timeout_seconds,
+                    )
+                    stdout, stderr = stdout_task.result(), stderr_task.result()
                 except (asyncio.TimeoutError, asyncio.CancelledError):
                     await self._terminate_group(process)
-                    for task in (stdout_task, stderr_task):
+                    for task in (wait_task, stdout_task, stderr_task):
                         if not task.done():
                             task.cancel()
-                    await asyncio.gather(stdout_task, stderr_task, return_exceptions=True)
+                    await asyncio.gather(wait_task, stdout_task, stderr_task, return_exceptions=True)
                     raise
             result = ToolResult(request_id=request_id, status="completed" if process.returncode == 0 else "failed",
                                 exit_code=process.returncode, stdout=stdout.decode(errors="replace"),
