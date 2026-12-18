@@ -33,6 +33,11 @@ Uživatel zadá bounty program přirozeným jazykem. Systém načte pravidla, ov
 **Poznámka:** DNS pre-check není egress firewall a sám o sobě neautorizuje produkční bounty testování.
 
 ## Fáze 3 — Tool Gateway a první externí arzenál
+- [x] Tool Center: verzovaný katalog, GitHub Release asset pinning, SHA-256 ověření, staging a bezpečná extrakce — implementační základ.
+- [ ] Integrační testy instalace na Windows a Linux CI.
+- [ ] Podpisová verifikace, SBOM a bezpečné odinstalování/aktualizace.
+- [ ] Funkční smoke test jednotlivých binárek; instalace zatím neznamená READY.
+
 - [x] Lokální Tool Registry a validované manifesty.
 - [x] Typovaný požadavek a výsledek nástroje.
 - [x] Subprocess bez shellu a bez caller-supplied executable.
