@@ -24,13 +24,9 @@ class GitHubReleaseClient:
         url = f"{API_ROOT}{repository}/releases/tags/{urllib.parse.quote(tag, safe='')}"
         request = urllib.request.Request(url, headers={"Accept":"application/vnd.github+json","User-Agent":"RabbitHollow-ToolCenter/0.1"})
         with urllib.request.urlopen(request, timeout=20) as response:
-            if response.status != 200 or len(response.read(MAX_METADATA_BYTES + 1)) > MAX_METADATA_BYTES:
-                raise RuntimeError("GitHub release metadata je nedostupná nebo příliš velká.")
-            response = urllib.request.urlopen(request, timeout=20)
-            try:
-                payload = response.read(MAX_METADATA_BYTES + 1)
-            finally:
-                response.close()
+            if response.status != 200:
+                raise RuntimeError("GitHub release metadata je nedostupná.")
+            payload = response.read(MAX_METADATA_BYTES + 1)
         if len(payload) > MAX_METADATA_BYTES:
             raise RuntimeError("GitHub release metadata překračuje limit.")
         data = json.loads(payload)
