@@ -107,10 +107,24 @@ class DocumentVault:
         return content
 
     def _inside_root(self, path: Path) -> Path:
-        resolved = path.resolve()
+        candidate = Path(os.path.abspath(path))
+        try:
+            relative = candidate.relative_to(self.root)
+        except ValueError as exc:
+            raise ValueError("Cesta opouští kořen Document Vault") from exc
+
+        # Reject symlinks in every existing path component instead of silently
+        # resolving them; otherwise a content-addressed path could hide a link.
+        current = self.root
+        for part in relative.parts:
+            current = current / part
+            if current.is_symlink():
+                raise ValueError("Symbolické odkazy v cestě Document Vault nejsou povoleny")
+
+        resolved = candidate.resolve()
         if resolved != self.root and self.root not in resolved.parents:
             raise ValueError("Cesta opouští kořen Document Vault")
-        return resolved
+        return candidate
 
     @staticmethod
     def _verify_existing_original(path: Path, expected_digest: str) -> None:
