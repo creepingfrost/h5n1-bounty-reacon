@@ -2,12 +2,12 @@
 
 Osobní, self-hosted výzkumná platforma pro autorizovaný bug bounty a bezpečnostní výzkum.
 
-> Stav: první implementační základy Model Centeru a chatového UI; agent ani 3D companion zatím nejsou dokončené.
+> Stav: první implementační základy Model Centeru, chatového UI a Tool Gateway; agent ani 3D companion zatím nejsou dokončené.
 
 ## Principy
 - Authorization first: aktivní testování pouze v ověřeném scope.
 - LLM plánuje; deterministický Scope Guardian rozhoduje o oprávnění.
-- Vlastní analytické moduly jsou stejně důležité jako externí nástroje.
+- LLM nikdy nedostává přímý shell ani libovolné executable.
 - Evidence over claims: reporty vycházejí ze skutečných událostí workerů.
 - Fail closed: při selhání autorizace, egress nebo auditu se aktivní práce zastaví.
 - Local-first: Windows PC je hostitel, Android je ovládací a monitorovací klient.
@@ -18,9 +18,10 @@ Osobní, self-hosted výzkumná platforma pro autorizovaný bug bounty a bezpeč
 - [Arzenál](docs/ARSENAL.md)
 - [Architektura](docs/ARCHITECTURE.md)
 - [Bezpečnostní model](docs/SECURITY_MODEL.md)
-- [Rozhodnutí a otevřené otázky](docs/DECISIONS.md)
+- [Tool Gateway a Scope Guardian](docs/TOOL_GATEWAY.md)
 - [Model Center](docs/MODEL_CENTER.md)
 - [3D Companion](docs/COMPANION.md)
+- [Rozhodnutí a otevřené otázky](docs/DECISIONS.md)
 
 ## Cíl MVP
 1. Bezpečné lokální spuštění na Windows.
