@@ -4,6 +4,7 @@ import shutil
 import uuid
 from datetime import datetime, timezone
 from pathlib import Path
+from urllib.parse import urlsplit
 from .audit import HashChainAudit
 from .contracts import ScopeGrant, ToolRequest, ToolResult
 from .registry import ToolRegistry
@@ -36,21 +37,24 @@ class ToolGateway:
             if grant is None:
                 raise PermissionError("Session nemá platnou scope autorizaci.")
             host = self.guardian.authorize(request, grant)
+            parsed = urlsplit(request.target if "://" in request.target else f"https://{request.target}")
+            if parsed.scheme != "https":
+                raise PermissionError("HTTP probe adapter povoluje pouze HTTPS.")
             definition = self.registry.get(request.tool_id)
             if not definition.enabled:
                 raise PermissionError("Nástroj je v katalogu vypnutý.")
             if definition.id != "httpx-probe" or request.operation != "metadata-probe":
                 raise PermissionError("Pro tento nástroj/operaci není implementován bezpečný adapter.")
             executable = self._resolve_executable(definition.executable)
-            allowed = {"title", "status_code", "tech-detect"}
-            if set(request.parameters) - allowed:
+            flag_map = {"title": "-title", "status_code": "-status-code", "tech_detect": "-tech-detect"}
+            if set(request.parameters) - set(flag_map):
                 raise ValueError("Požadovány nepovolené parametry.")
             argv = [executable, "-silent", "-json", "-u", f"https://{host}"]
             for key, value in request.parameters.items():
                 if type(value) is not bool:
                     raise ValueError(f"Parametr {key} musí být boolean.")
                 if value:
-                    argv.append(f"-{key}")
+                    argv.append(flag_map[key])
 
             # Write-ahead audit: if this fails, the process is never started.
             event_id = self.audit.append({"phase": "tool.start", "request_id": request_id,
@@ -73,7 +77,6 @@ class ToolGateway:
                                "status": result.status, "exit_code": result.exit_code})
             return result
         except Exception as exc:
-            # If write-ahead audit itself failed, fail closed and do not spawn a worker.
             result = ToolResult(request_id=request_id,
                 status="denied" if isinstance(exc, PermissionError) else "failed",
                 stderr=f"{type(exc).__name__}: {exc}", started_at=started,
