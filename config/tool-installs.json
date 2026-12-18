@@ -1,0 +1,75 @@
+{
+  "tools": [
+    {
+      "id": "jadx",
+      "name": "JADX",
+      "category": "mobile-static-analysis",
+      "provider": "github",
+      "repository": "skylot/jadx",
+      "version": "v1.5.7",
+      "asset": {
+        "asset_by_platform": {
+          "windows_x64": "jadx-gui-1.5.7-with-jre-win.zip",
+          "linux_x64": "jadx-1.5.7.zip"
+        },
+        "artifact_path_by_platform": {
+          "windows_x64": "bin/jadx.bat",
+          "linux_x64": "bin/jadx"
+        }
+      },
+      "license": "Apache-2.0",
+      "license_url": "https://github.com/skylot/jadx/blob/v1.5.7/LICENSE",
+      "description": "Lokální dekompilace Android APK/DEX. Pouze statická analýza lokálních souborů.",
+      "use_profile": "local_static_analysis",
+      "installable": true
+    },
+    {
+      "id": "apktool",
+      "name": "Apktool",
+      "category": "mobile-static-analysis",
+      "provider": "github",
+      "repository": "iBotPeaches/Apktool",
+      "version": "v3.0.3",
+      "asset": {
+        "asset_by_platform": {
+          "windows_x64": "apktool_3.0.3.jar",
+          "linux_x64": "apktool_3.0.3.jar"
+        },
+        "artifact_path_by_platform": {
+          "windows_x64": "tool-asset",
+          "linux_x64": "tool-asset"
+        },
+        "max_bytes": 100000000
+      },
+      "license": "Apache-2.0",
+      "license_url": "https://github.com/iBotPeaches/Apktool/blob/v3.0.3/LICENSE",
+      "description": "Dekompilace a analýza APK. Vyžaduje samostatně instalovanou Javu; zatím pouze stažení ověřeného JAR.",
+      "use_profile": "local_static_analysis",
+      "installable": true
+    },
+    {
+      "id": "gitleaks",
+      "name": "Gitleaks",
+      "category": "local-secret-audit",
+      "provider": "github",
+      "repository": "gitleaks/gitleaks",
+      "version": "v8.30.1",
+      "asset": {
+        "asset_by_platform": {
+          "windows_x64": "gitleaks_8.30.1_windows_x64.zip",
+          "linux_x64": "gitleaks_8.30.1_linux_x64.tar.gz"
+        },
+        "artifact_path_by_platform": {
+          "windows_x64": "gitleaks.exe",
+          "linux_x64": "gitleaks"
+        },
+        "max_bytes": 50000000
+      },
+      "license": "MIT",
+      "license_url": "https://github.com/gitleaks/gitleaks/blob/v8.30.1/LICENSE",
+      "description": "Lokální detekce tajemství v repozitářích a souborech. Není určen pro skenování cizích systémů.",
+      "use_profile": "local_static_analysis",
+      "installable": true
+    }
+  ]
+}

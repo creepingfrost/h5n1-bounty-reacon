@@ -1,6 +1,6 @@
 # RabbitHollow — plán vývoje
 
-**Verze:** 0.5 · **Stav:** chat UI, Model Center foundation a Tool Gateway prototype
+**Verze:** 0.6 · **Stav:** chat UI, Model Center, Tool Center a první Bounty Document Vault
 
 ## Produktový cíl
 Uživatel zadá bounty program přirozeným jazykem. Systém načte pravidla, ověří scope, navrhne plán, provede povolený výzkum, zaznamená skutečné aktivity a vytvoří report s důkazy. Běžné ovládání probíhá přes chat, nikoli terminál.
@@ -26,13 +26,22 @@ Uživatel zadá bounty program přirozeným jazykem. Systém načte pravidla, ov
 - [x] Typovaný scope grant s expirací, snapshot hashem a allowlistem nástrojů.
 - [x] Exact domény a striktní wildcard formát.
 - [x] DNS pre-check a blokace privátních/neveřejných IP odpovědí.
+- [x] Lokální Bounty Document Vault: originální bajty, SHA-256, metadata a API ingestu.
+- [ ] Bezpečný oficiální URL collector s egress kontrolou, redirect/DNS ochranou a limity.
+- [ ] Parser HTML/PDF s přesnou proveniencí a izolovaným workerem.
 - [ ] Import programu a extrakce scope, exclusions, technik a limitů.
+- [ ] Policy draft/review workflow, conflict resolver a podepsané neměnné snapshoty.
 - [ ] Podepsané krátkodobé autorizace svázané s programem a session.
 - [ ] Ochrana proti DNS rebinding/TOCTOU v egress proxy.
 - [ ] Kontrola každé operace a redirectu na síťové hranici.
 **Poznámka:** DNS pre-check není egress firewall a sám o sobě neautorizuje produkční bounty testování.
 
 ## Fáze 3 — Tool Gateway a první externí arzenál
+- [x] Tool Center: verzovaný katalog, GitHub Release asset pinning, SHA-256 ověření, staging a bezpečná extrakce — implementační základ.
+- [ ] Integrační testy instalace na Windows a Linux CI.
+- [ ] Podpisová verifikace, SBOM a bezpečné odinstalování/aktualizace.
+- [ ] Funkční smoke test jednotlivých binárek; instalace zatím neznamená READY.
+
 - [x] Lokální Tool Registry a validované manifesty.
 - [x] Typovaný požadavek a výsledek nástroje.
 - [x] Subprocess bez shellu a bez caller-supplied executable.

@@ -5,6 +5,8 @@ from .doctor import ModelDoctor
 from .installer import ModelInstaller
 from .registry import ModelRegistry, RegistryError
 from .schemas import InstallRequest
+from rabbithollow.tool_center.api import create_router as create_tool_router
+from rabbithollow.bounty_intelligence.api import create_router as create_bounty_router
 
 def create_app(registry_path: Path | None = None, models_dir: Path | None = None, installer: ModelInstaller | None = None) -> FastAPI:
     root = Path(__file__).resolve().parents[2]
@@ -13,7 +15,9 @@ def create_app(registry_path: Path | None = None, models_dir: Path | None = None
     registry = ModelRegistry(registry_path)
     manager = installer or ModelInstaller(registry, models_dir)
     doctor = ModelDoctor(models_dir)
-    app = FastAPI(title="RabbitHollow Model Center", version="0.1.0")
+    app = FastAPI(title="RabbitHollow Control Plane", version="0.2.0")
+    app.include_router(create_tool_router())
+    app.include_router(create_bounty_router())
 
     @app.get("/health")
     def health():
