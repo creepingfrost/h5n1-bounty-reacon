@@ -151,5 +151,5 @@ def test_vault_rejects_symlinked_content_object(tmp_path):
     except (OSError, NotImplementedError):
         pytest.skip("Symlinky nejsou v tomto prostředí dostupné")
 
-    with pytest.raises(DocumentVaultError, match="integrity|běžný soubor"):
+    with pytest.raises(ValueError, match="Symbolické odkazy"):
         vault.store(program_id="demo-program", content=payload, media_type="text/plain")
