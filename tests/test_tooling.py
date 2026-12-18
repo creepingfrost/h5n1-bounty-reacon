@@ -1,4 +1,3 @@
-import json
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 import pytest
@@ -25,6 +24,13 @@ def public_resolver(host, port, type):
 def test_scope_accepts_exact_domain_and_public_resolution():
     assert ScopeGuardian(public_resolver).authorize(req(), grant()) == "example.com"
 
+def test_scope_accepts_explicit_wildcard_subdomain_only():
+    guardian = ScopeGuardian(public_resolver)
+    policy = grant(wildcard_domains=["*.example.net"])
+    assert guardian.authorize(req("api.example.net"), policy) == "api.example.net"
+    with pytest.raises(ScopeDenied):
+        guardian.authorize(req("example.net"), policy)
+
 def test_scope_rejects_unlisted_domain():
     with pytest.raises(ScopeDenied):
         ScopeGuardian(public_resolver).authorize(req("evil.example.net"), grant())
@@ -35,14 +41,36 @@ def test_scope_rejects_private_dns_resolution():
     with pytest.raises(ScopeDenied):
         ScopeGuardian(private).authorize(req(), grant())
 
+def test_scope_rejects_mixed_public_and_private_dns_answers():
+    def mixed(host, port, type):
+        return [(None, None, None, None, ("93.184.216.34", port)),
+                (None, None, None, None, ("10.0.0.4", port))]
+    with pytest.raises(ScopeDenied):
+        ScopeGuardian(mixed).authorize(req(), grant())
+
 def test_scope_rejects_expired_grant():
     expired = grant(expires_at=datetime.now(timezone.utc)-timedelta(seconds=1))
     with pytest.raises(ScopeDenied):
         ScopeGuardian(public_resolver).authorize(req(), expired)
 
+def test_scope_rejects_naive_expiry():
+    with pytest.raises(ScopeDenied):
+        ScopeGuardian(public_resolver).authorize(req(), grant(expires_at=datetime.now()))
+
 def test_scope_rejects_unapproved_tool():
     with pytest.raises(ScopeDenied):
         ScopeGuardian(public_resolver).authorize(req(tool_id="nmap"), grant())
+
+def test_scope_rejects_credentials_and_fragments():
+    guardian = ScopeGuardian(public_resolver)
+    with pytest.raises(ScopeDenied):
+        guardian.authorize(req("https://user:pass@example.com"), grant())
+    with pytest.raises(ScopeDenied):
+        guardian.authorize(req("https://example.com/#fragment"), grant())
+
+def test_scope_rejects_non_http_scheme():
+    with pytest.raises(ScopeDenied):
+        ScopeGuardian(public_resolver).authorize(req("ftp://example.com"), grant())
 
 def test_audit_hash_chain_detects_tampering(tmp_path: Path):
     path = tmp_path / "audit.jsonl"
@@ -50,7 +78,13 @@ def test_audit_hash_chain_detects_tampering(tmp_path: Path):
     audit.append({"event": "one"})
     audit.append({"event": "two"})
     HashChainAudit(path)
-    text = path.read_text().replace('"event": "two"', '"event": "tampered"')
-    path.write_text(text)
+    content = path.read_text().replace('"event": "two"', '"event": "tampered"')
+    path.write_text(content)
+    with pytest.raises(RuntimeError):
+        HashChainAudit(path)
+
+def test_audit_chain_refuses_malformed_line(tmp_path: Path):
+    path = tmp_path / "audit.jsonl"
+    path.write_text('{"broken": true}\n')
     with pytest.raises(RuntimeError):
         HashChainAudit(path)
