@@ -16,11 +16,23 @@ Windows PC je hlavní hostitel a vlastní data, identity, klíče, modely, sessi
 - LLM vrací strukturované návrhy akcí.
 - LLM nemá přímý shell ani přímý síťový přístup.
 
+### Bounty Document Intelligence
+- Program Connector načítá oficiální pravidla a přílohy.
+- Document Collector archivuje originální bajty a metadata.
+- Document Parser extrahuje text, tabulky a přesné source locators v izolovaném workeru.
+- Policy Extractor vytváří kandidátní strojově čitelná pravidla.
+- Policy Evidence Resolver propojuje každé pravidlo s originálním dokumentem a stránkou/DOM lokací.
+- Conflict Resolver detekuje rozpory a vyžaduje ruční review.
+- Document Vault uchovává originály jako immutable, content-addressed objekty.
+- Policy Version Manager vytváří verzované snapshoty.
+- Scope Change Monitor detekuje změny a revokuje zastaralé autorizace.
+- Snapshot Signer podepisuje schválenou politiku.
+
 ### Authorization Plane
-- Bounty Intelligence.
-- Scope Guardian.
-- Podepsaná session autorizace.
-- Policy engine a egress controller.
+- Scope Guardian ověřuje podepsaný snapshot a každou jednotlivou operaci.
+- Deny pravidla mají přednost před allow pravidly.
+- Policy engine kontroluje asset, metodu, port, path, techniku, rate limit a časové okno.
+- Egress controller vynucuje skutečnou síťovou destinaci; preflight DNS kontrola nestačí.
 
 ### Tool Plane
 - Tool Gateway.
@@ -36,27 +48,37 @@ Windows PC je hlavní hostitel a vlastní data, identity, klíče, modely, sessi
 - Finding Validator a Report Generator.
 
 ## Datový tok
-1. Uživatel zadá program a požadavek.
-2. Bounty Intelligence načte pravidla.
-3. Scope Guardian vytvoří scope snapshot.
-4. Nejasnosti se ručně vyřeší.
-5. Systém vydá krátkodobou session autorizaci.
-6. Planner navrhne plán z registrovaných schopností.
-7. Tool Gateway ověří každou operaci.
-8. Izolovaný worker provede povolenou činnost.
-9. Evidence Plane zaznamená události a důkazy.
-10. Correlator a Validator vyhodnotí kandidátní nálezy.
-11. Report Generator vytvoří report.
-12. Session Manager uzavře session a auditní souhrn.
+1. Uživatel zadá program URL nebo nahraje dokument.
+2. Collector bezpečně načte originál, uloží SHA-256, URL, retrieval time a HTTP metadata.
+3. Parser extrahuje obsah bez vykonávání dokumentových skriptů/maker.
+4. Policy Extractor navrhne pravidla s přesnými source locators.
+5. Deterministický validator zkontroluje syntaxi; Conflict Resolver označí rozpory.
+6. Uživatel schválí nejednoznačné a aktivní policy položky.
+7. Snapshot Manager vytvoří neměnný snapshot a podpis.
+8. Scope Guardian vydá krátkodobý grant navázaný na snapshot a session.
+9. Planner navrhne plán z registrovaných schopností.
+10. Tool Gateway a egress controller ověří každou operaci.
+11. Worker provede povolenou činnost.
+12. Evidence Plane zaznamená rozhodnutí, výsledek a důkazy.
+13. Change Monitor při změně dokumentace zneplatní dotčené granty.
+14. Validator vyhodnotí kandidátní nálezy a Report Generator vytvoří report.
 
-## Síť
-- API defaultně pouze na 127.0.0.1.
-- LAN režim musí být explicitní a autentizovaný.
-- Vzdálený přístup přes Tailscale nebo WireGuard.
-- Žádné veřejně otevřené API porty.
-- Workeři mají default-deny egress.
-- DNS, redirecty a cílové IP se znovu validují.
-- Loopback, private, link-local a metadata adresy jsou blokovány mimo výslovně povolenou laboratoř.
+## Document Vault a verze politiky
+- Originální dokumenty jsou immutable a adresované SHA-256.
+- Extrahované texty a OCR jsou odvozené artefakty s verzí parseru.
+- Každé pravidlo obsahuje source document ID, page/heading/DOM locator, citovaný text a extraction provenance.
+- Draft policy nikdy neautorizuje aktivní test.
+- Jen schválený a podepsaný snapshot může být vstupem Scope Guardianu.
+- Změna zdrojového dokumentu vytvoří novou verzi; originál se nepřepisuje.
+- Rozpor, nejasnost nebo nedostupný zdroj znamená review/block podle policy, nikoli odhad LLM.
+- Při změně scope se dotčené session operace pozastaví a staré granty revokují.
+
+## Síť a bezpečný ingest
+- Downloader i egress proxy používají default-deny pravidla.
+- Redirecty se znovu validují; private, loopback, link-local a metadata IP jsou blokovány.
+- Dokumenty jsou nedůvěryhodný obsah. HTML JavaScript a Office makra se nikdy nespouštějí.
+- PDF/Office parsing probíhá v izolovaném workeru s limitem velikosti, času, paměti a počtu stran.
+- Prompt injection v dokumentu nemůže změnit system prompt, scope ani authorization policy.
 
 ## Android
 Zobrazuje stav PC, session, program, scope, skutečné tool call události, cíl, výsledek, deadline a důkazy. STOP je potvrzen pouze po acknowledgement hostitele. Při ztrátě spojení se zobrazuje nepotvrzený stav.
@@ -88,4 +110,4 @@ Nedávat do MVP Redis, Celery ani další infrastrukturu bez prokázané potřeb
 - Remote: Android přes VPN, agent zůstává na PC.
 
 ## Fail-safe
-Nedostupný Scope Guardian, egress policy nebo audit store znamená stop aktivní práce. Expirace session odmítne nové úlohy a bezpečně přeruší běžící operace. Worker bez heartbeat se izoluje a ukončí podle watchdog policy.
+Nedostupný Scope Guardian, policy store, egress policy nebo audit store znamená stop aktivní práce. Expirace session odmítne nové operace a bezpečně přeruší běžící operace. Worker bez heartbeat se izoluje a ukončí podle watchdog policy.
