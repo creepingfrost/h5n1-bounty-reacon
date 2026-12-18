@@ -1,0 +1,17 @@
+{
+  "models": [{
+    "id": "vext-pentest-7b",
+    "name": "VEXT Pentest-7B",
+    "provider": "huggingface",
+    "repository": "VextLabs/vext-pentest-7b",
+    "revision": "923370e",
+    "license": "Apache-2.0 (deklarace upstream; nutné ověřit konkrétní release a soubory)",
+    "specialization": ["penetration-testing", "vulnerability-research", "security-reporting"],
+    "description": "Experimentální LoRA adapter nad Qwen2.5-7B-Instruct. Deklarované benchmarky jsou self-reported; před schválením vyžaduje nezávislé ověření.",
+    "base_model": "Qwen/Qwen2.5-7B-Instruct",
+    "artifacts": [],
+    "status": "available",
+    "evidence_url": "https://huggingface.co/VextLabs/vext-pentest-7b",
+    "experimental": true
+  }]
+}

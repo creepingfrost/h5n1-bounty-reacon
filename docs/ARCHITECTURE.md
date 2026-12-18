@@ -16,6 +16,16 @@ Windows PC je hlavní hostitel a vlastní data, identity, klíče, modely, sessi
 - LLM vrací strukturované návrhy akcí.
 - LLM nemá přímý shell ani přímý síťový přístup.
 
+### Model Center
+- Lokální, verzovaný a kontrolovaný katalog specializovaných modelů.
+- Model Installer stahuje pouze pevně definované artefakty z katalogu.
+- Integrity Checker ověřuje kontrolní součty.
+- Runtime Manager zajišťuje backend a načtení základního modelu/adapteru.
+- Model Doctor diagnostikuje problémy a smí opravovat pouze allowlistované stavy.
+- Inference Tester a Benchmark Suite určují, zda model může být označen jako READY.
+- Model Router vybírá model podle úlohy, hardwaru a výsledků benchmarků.
+- Model nemá oprávnění měnit bezpečnostní policy ani přímo spouštět nástroje.
+
 ### Authorization Plane
 - Bounty Intelligence.
 - Scope Guardian.
@@ -48,6 +58,20 @@ Windows PC je hlavní hostitel a vlastní data, identity, klíče, modely, sessi
 10. Correlator a Validator vyhodnotí kandidátní nálezy.
 11. Report Generator vytvoří report.
 12. Session Manager uzavře session a auditní souhrn.
+
+## Model lifecycle
+1. Model Registry poskytne lokální manifest.
+2. Hardware Profiler ověří kapacitu hostitele.
+3. Uživatel potvrdí licenci a zahájí instalaci.
+4. Downloader uloží soubory do staging adresáře.
+5. Integrity Checker ověří definované SHA-256.
+6. Runtime Manager připraví kompatibilní runtime.
+7. Adapter Loader připojí LoRA, pokud jde o adapter.
+8. Inference Tester provede smoke test.
+9. Benchmark Suite vyhodnotí doménové úlohy.
+10. Model Router zpřístupní model až po splnění acceptance policy.
+
+Chyba instalace nebo integrity znamená rollback. Model Doctor nesmí spouštět neznámé instalační skripty ani měnit Scope Guardian, egress policy nebo auditní konfiguraci.
 
 ## Síť
 - API defaultně pouze na 127.0.0.1.

@@ -1,6 +1,6 @@
 # RabbitHollow — plán vývoje
 
-**Verze:** 0.1 · **Stav:** návrh po aktuální konzultaci
+**Verze:** 0.3 · **Stav:** chat UI a 3D companion runtime foundation
 
 ## Produktový cíl
 Uživatel zadá bounty program přirozeným jazykem. Systém načte pravidla, ověří scope, navrhne plán, provede povolený výzkum, zaznamená skutečné aktivity a vytvoří report s důkazy. Běžné ovládání probíhá přes chat, nikoli terminál.
@@ -15,7 +15,8 @@ Uživatel zadá bounty program přirozeným jazykem. Systém načte pravidla, ov
 
 ## Fáze 1 — host a provozní základ
 - [ ] PowerShell 7 launcher: install, start, open, status, stop, doctor.
-- [ ] Lokální API a web UI.
+- [x] Základ React/TypeScript/Vite chat UI.
+- [ ] Lokální API napojené na UI.
 - [ ] Interní identita bez e-mailu a telefonu; Argon2id.
 - [ ] QR pairing zařízení a možnost revoke.
 - [ ] Session manager, watchdog a backendový deadline.
@@ -80,6 +81,33 @@ Každý adapter má typované vstupy/výstupy, pinovanou verzi, checksum, licen�
 ## Fáze 8 — rozšířený arzenál a benchmarky
 Mobile: MobSF, JADX, apktool, Frida. Binary: Ghidra, Rizin, angr. CTI: MISP, OpenCTI, YARA, Sigma. Cloud: Prowler, Trivy, Grype, Kubescape. Fuzzing: AFL++, LibAFL, Honggfuzz, boofuzz. AI security: garak, PyRIT, promptfoo.
 
+## Fáze 9 — Model Center
+- [x] Lokální katalog modelů a validace manifestu.
+- [x] Bezpečné stahování do staging adresáře.
+- [x] Kontrola SHA-256 pro definované artefakty.
+- [x] API katalogu, instalace a základní diagnostiky.
+- [x] Základní testy instalačního workflow.
+- [ ] GPU/VRAM a RAM profilování.
+- [ ] Runtime manager a LoRA adapter loading.
+- [ ] Inference smoke test a benchmarkovací sada.
+- [ ] Model Doctor s allowlistem bezpečných oprav a rollbackem.
+- [ ] UI karta s průběhem instalace a skutečným stavem modelu.
+- [ ] Model Router a směrování úloh podle ověřených schopností.
+
+## Fáze 10 — 3D Companion
+- [x] Chat UI layout a Three.js runtime foundation.
+- [x] Kontrakt stavů agenta a mapování událostí na animace.
+- [x] GLB loader, AnimationMixer a přechody animací.
+- [x] Explicitní chybový stav bez falešné náhradní postavy.
+- [x] Art direction a specifikace produkčního assetu.
+- [ ] Vytvořit high-quality stylized 3D character podle spritesheetu.
+- [ ] Retopology, UV, PBR materiály a rig těla/obličeje/uší/pláště.
+- [ ] Idle, blink, thinking, talk, research, alert, warning, celebrate.
+- [ ] Export a optimalizace GLB.
+- [ ] Napojit reálné backend eventy na companion state.
+- [ ] Ověřit desktop i Android výkon a animace.
+**Výstup:** stabilní herní 3D postava integrovaná do LLM chatu.
+
 ## Kritéria dokončení MVP
 - Aktivní testování nelze provést mimo autorizovaný scope.
 - Každá operace má auditní záznam.
@@ -88,6 +116,7 @@ Mobile: MobSF, JADX, apktool, Frida. Binary: Ghidra, Rizin, angr. CTI: MISP, Ope
 - Report obsahuje skutečné důkazy.
 - Hypotézy nejsou vydávány za potvrzené nálezy.
 - Uživatel nemusí běžně ovládat systém přes terminál.
+- Model se označí jako READY až po úspěšném inference testu.
 
 ## Rizika
 Licence a aktuální stav nástrojů musí být ověřeny před přijetím. Bounty programy mohou zakazovat automatizaci či konkrétní techniky. Lokální model nemusí zvládnout složité plánování bez deterministických komponent. Výdělek z bounty není garantovaný.
