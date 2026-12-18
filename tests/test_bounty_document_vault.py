@@ -118,3 +118,38 @@ def test_api_rejects_malformed_base64(tmp_path):
 
     assert response.status_code == 400
     assert "Base64" in response.json()["detail"]
+
+
+def test_vault_accepts_concurrent_same_digest_create_race(tmp_path, monkeypatch):
+    original_create = DocumentVault._atomic_create
+
+    def simulate_race(path, content):
+        original_create(path, content)
+        if path.parent.name == "sha256":
+            raise FileExistsError(path)
+
+    monkeypatch.setattr(DocumentVault, "_atomic_create", staticmethod(simulate_race))
+    vault = DocumentVault(tmp_path / "vault")
+
+    record = vault.store(program_id="demo-program", content=b"same bytes", media_type="text/plain")
+
+    assert vault.read_original(record) == b"same bytes"
+
+
+def test_vault_rejects_symlinked_content_object(tmp_path):
+    vault_root = tmp_path / "vault"
+    vault = DocumentVault(vault_root)
+    payload = b"content"
+    digest = hashlib.sha256(payload).hexdigest()
+    object_dir = vault_root / "demo-program" / "documents" / "original" / "sha256"
+    object_dir.mkdir(parents=True)
+    target = object_dir / "real-object"
+    target.write_bytes(payload)
+    link = object_dir / digest
+    try:
+        link.symlink_to(target)
+    except (OSError, NotImplementedError):
+        pytest.skip("Symlinky nejsou v tomto prostředí dostupné")
+
+    with pytest.raises(DocumentVaultError, match="integrity|běžný soubor"):
+        vault.store(program_id="demo-program", content=payload, media_type="text/plain")
