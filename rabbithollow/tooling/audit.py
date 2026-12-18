@@ -1,4 +1,5 @@
 import hashlib
+import hmac
 import json
 import os
 import threading
@@ -27,7 +28,7 @@ class HashChainAudit:
                         raise ValueError("previous_hash mismatch")
                     canonical = json.dumps(record, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
                     expected = hashlib.sha256(canonical.encode("utf-8")).hexdigest()
-                    if not isinstance(digest, str) or not hashlib.compare_digest(digest, expected):
+                    if not isinstance(digest, str) or not hmac.compare_digest(digest, expected):
                         raise ValueError("record hash mismatch")
                     previous = digest
                 except Exception as exc:
@@ -36,6 +37,8 @@ class HashChainAudit:
 
     def append(self, event: dict) -> str:
         with self._lock:
+            if self._last_hash is None:
+                raise RuntimeError("Auditní řetězec je po chybě zápisu uzamčen; vyžaduje kontrolu.")
             body = {
                 "event_id": str(uuid.uuid4()),
                 "timestamp": datetime.now(timezone.utc).isoformat(),
@@ -55,7 +58,6 @@ class HashChainAudit:
                     stream.flush()
                     os.fsync(stream.fileno())
             except Exception:
-                # The chain is now potentially incomplete. Prevent this instance from continuing.
                 self._last_hash = None
                 raise
             self._last_hash = digest
