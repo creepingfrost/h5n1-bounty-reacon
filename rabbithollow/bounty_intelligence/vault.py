@@ -55,10 +55,13 @@ class DocumentVault:
         digest = hashlib.sha256(content).hexdigest()
         original_path = self._inside_root(originals / digest)
         if original_path.exists():
-            if not original_path.is_file() or hashlib.sha256(original_path.read_bytes()).hexdigest() != digest:
-                raise DocumentVaultError("Existující content-addressed objekt neprošel kontrolou integrity")
+            self._verify_existing_original(original_path, digest)
         else:
-            self._atomic_create(original_path, content)
+            try:
+                self._atomic_create(original_path, content)
+            except FileExistsError:
+                # A concurrent ingest may have created the same digest after our exists check.
+                self._verify_existing_original(original_path, digest)
 
         document_id = uuid.uuid4().hex
         record = DocumentRecord(
@@ -108,6 +111,13 @@ class DocumentVault:
         if resolved != self.root and self.root not in resolved.parents:
             raise ValueError("Cesta opouští kořen Document Vault")
         return resolved
+
+    @staticmethod
+    def _verify_existing_original(path: Path, expected_digest: str) -> None:
+        if path.is_symlink() or not path.is_file():
+            raise DocumentVaultError("Existující content-addressed objekt není běžný soubor")
+        if hashlib.sha256(path.read_bytes()).hexdigest() != expected_digest:
+            raise DocumentVaultError("Existující content-addressed objekt neprošel kontrolou integrity")
 
     @staticmethod
     def _atomic_create(path: Path, content: bytes) -> None:
