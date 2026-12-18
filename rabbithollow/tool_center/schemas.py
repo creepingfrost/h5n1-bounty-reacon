@@ -27,7 +27,7 @@ class ToolManifest(BaseModel):
     license_url: str
     description: str
     use_profile: str = "local_static_analysis"
-    enabled: bool = False
+    installable: bool = False
 
 class ToolInstallRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
