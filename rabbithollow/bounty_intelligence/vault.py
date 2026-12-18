@@ -72,7 +72,7 @@ class DocumentVault:
             media_type=media_type,
             byte_size=len(content),
             sha256=digest,
-            storage_uri=str(original_path.relative_to(self.root)),
+            storage_uri=original_path.relative_to(self.root).as_posix(),
         )
         metadata_path = self._inside_root(metadata_dir / f"{document_id}.json")
         encoded = json.dumps(record.model_dump(mode="json"), ensure_ascii=False, indent=2).encode("utf-8")
