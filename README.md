@@ -22,6 +22,7 @@ Osobní, self-hosted výzkumná platforma pro autorizovaný bug bounty a bezpeč
 - [Tool Center – instalace nástrojů](docs/TOOL_CENTER.md)
 - [Model Center](docs/MODEL_CENTER.md)
 - [3D Companion](docs/COMPANION.md)
+- [Pocket Swarm](docs/POCKET_SWARM.md)
 - [Bounty Document Vault](docs/BOUNTY_DOCUMENT_VAULT.md)
 - [Rozhodnutí a otevřené otázky](docs/DECISIONS.md)
 
