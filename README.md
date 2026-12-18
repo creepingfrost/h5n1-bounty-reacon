@@ -19,6 +19,7 @@ Osobní, self-hosted výzkumná platforma pro autorizovaný bug bounty a bezpeč
 - [Architektura](docs/ARCHITECTURE.md)
 - [Bezpečnostní model](docs/SECURITY_MODEL.md)
 - [Tool Gateway a Scope Guardian](docs/TOOL_GATEWAY.md)
+- [Tool Center – instalace nástrojů](docs/TOOL_CENTER.md)
 - [Model Center](docs/MODEL_CENTER.md)
 - [3D Companion](docs/COMPANION.md)
 - [Rozhodnutí a otevřené otázky](docs/DECISIONS.md)
