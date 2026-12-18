@@ -33,6 +33,10 @@ class ScopeGuardian:
             raise ScopeDenied("Cíl musí být HTTP(S) host.")
         if parsed.username or parsed.password or parsed.fragment:
             raise ScopeDenied("URL obsahuje nepovolenou část.")
+        if parsed.path not in ("", "/") or parsed.query:
+            raise ScopeDenied("Tento adapter přijímá pouze origin bez cesty a query.")
+        if parsed.port not in (None, 80, 443):
+            raise ScopeDenied("Nestandardní port není v tomto adapteru povolen.")
         host = self._normalize_domain(parsed.hostname)
         exact = {self._normalize_domain(x) for x in grant.exact_domains}
         wildcard = {self._normalize_domain(x.lstrip("*.")) for x in grant.wildcard_domains}
