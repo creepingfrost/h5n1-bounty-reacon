@@ -75,8 +75,8 @@ class ToolInstaller:
             return ToolInstallResult(tool_id=tool_id,status=ToolInstallStatus.FAILED,message="Nástroj není v katalogu schválen k instalaci.")
         key = self.platform_key()
         asset_name = manifest.asset.asset_by_platform.get(key)
-        executable_rel = manifest.asset.executable_by_platform.get(key)
-        if not asset_name or not executable_rel:
+        artifact_rel = manifest.asset.artifact_path_by_platform.get(key)
+        if not asset_name or not artifact_rel:
             return ToolInstallResult(tool_id=tool_id,status=ToolInstallStatus.FAILED,message=f"Pro platformu {key} není připravený artefakt.")
         self.tools_dir.mkdir(parents=True,exist_ok=True)
         target = (self.tools_dir / manifest.id / manifest.version).resolve()
@@ -100,11 +100,11 @@ class ToolInstaller:
             extracted = staging / "payload"
             extracted.mkdir()
             self._extract(archive,extracted)
-            executable = self._safe_file(extracted,executable_rel)
-            if not executable.is_file():
-                raise FileNotFoundError(f"Release neobsahuje očekávaný executable: {executable_rel}")
+            artifact_path = self._safe_file(extracted,artifact_rel)
+            if not artifact_path.is_file():
+                raise FileNotFoundError(f"Release neobsahuje očekávaný executable: {artifact_rel}")
             if os.name != "nt":
-                executable.chmod(executable.stat().st_mode | stat.S_IXUSR | stat.S_IXGRP)
+                artifact_path.chmod(artifact_path.stat().st_mode | stat.S_IXUSR | stat.S_IXGRP)
             target.parent.mkdir(parents=True,exist_ok=True)
             backup = target.with_name(target.name+".previous")
             if backup.exists():
@@ -119,8 +119,8 @@ class ToolInstaller:
                     backup.rename(target)
                 raise
             shutil.rmtree(backup,ignore_errors=True)
-            installed_executable = self._safe_file(target,executable_rel)
-            return ToolInstallResult(tool_id=tool_id,status=ToolInstallStatus.INSTALLED,version=manifest.version,path=str(target),executable=str(installed_executable),sha256=digest,message="Artefakt stažen, ověřen a bezpečně rozbalen. Nástroj zůstává vypnutý pro aktivní testování.")
+            installed_artifact = self._safe_file(target,artifact_rel)
+            return ToolInstallResult(tool_id=tool_id,status=ToolInstallStatus.INSTALLED,version=manifest.version,path=str(target),artifact_path=str(installed_artifact),sha256=digest,message="Artefakt stažen, ověřen a bezpečně rozbalen. Nástroj zůstává vypnutý pro aktivní testování.")
         except Exception as exc:
             return ToolInstallResult(tool_id=tool_id,status=ToolInstallStatus.FAILED,message=f"Instalace selhala: {type(exc).__name__}: {exc}")
         finally:
