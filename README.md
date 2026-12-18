@@ -2,22 +2,25 @@
 
 Osobní, self-hosted výzkumná platforma pro autorizovaný bug bounty a bezpečnostní výzkum.
 
-> Stav: architektura a první prototypy. Bounty Document Intelligence je zatím specifikace, nikoliv hotový ingest/authorization modul.
+> Stav: první implementační základy Model Centeru, chatového UI a Tool Gateway. Bounty Document Intelligence je zatím specifikace, nikoliv hotový ingest/authorization modul. Agent ani 3D companion zatím nejsou dokončené.
 
 ## Principy
 - Authorization first: aktivní testování pouze v ověřeném scope.
 - LLM plánuje; deterministický Scope Guardian rozhoduje o oprávnění.
+- LLM nikdy nedostává přímý shell ani libovolné executable.
 - Originální bounty dokumenty jsou archivovány a verzovány.
 - Každé aktivní pravidlo musí mít dohledatelný zdroj a schválený snapshot.
 - Evidence over claims: reporty vycházejí ze skutečných událostí workerů.
 - Fail closed: při selhání autorizace, egress nebo auditu se aktivní práce zastaví.
 - Local-first: Windows PC je hostitel, Android je ovládací a monitorovací klient.
+- Nástroje vybíráme podle funkčnosti a přínosu, nikoli popularity.
 
 ## Dokumentace
 - [Plán vývoje](docs/ROADMAP.md)
 - [Arzenál](docs/ARSENAL.md)
 - [Architektura](docs/ARCHITECTURE.md)
 - [Bezpečnostní model](docs/SECURITY_MODEL.md)
+- [Tool Gateway a Scope Guardian](docs/TOOL_GATEWAY.md)
 - [Bounty Document Intelligence & Policy Vault](docs/BOUNTY_DOCUMENT_INTELLIGENCE.md)
 - [Rozhodnutí a otevřené otázky](docs/DECISIONS.md)
 - [Model Center](docs/MODEL_CENTER.md)
