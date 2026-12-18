@@ -35,7 +35,7 @@
           "windows_x64": "apktool_3.0.3.jar",
           "linux_x64": "apktool_3.0.3.jar"
         },
-        "executable_by_platform": {
+        "artifact_path_by_platform": {
           "windows_x64": "tool-asset",
           "linux_x64": "tool-asset"
         },
@@ -59,7 +59,7 @@
           "windows_x64": "gitleaks_8.30.1_windows_x64.zip",
           "linux_x64": "gitleaks_8.30.1_linux_x64.tar.gz"
         },
-        "executable_by_platform": {
+        "artifact_path_by_platform": {
           "windows_x64": "gitleaks.exe",
           "linux_x64": "gitleaks"
         },
