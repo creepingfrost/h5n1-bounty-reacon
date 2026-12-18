@@ -1,6 +1,6 @@
 # RabbitHollow — plán vývoje
 
-**Verze:** 0.6 · **Stav:** specifikace Bounty Document Intelligence a srovnávací architektonický průzkum
+**Verze:** 0.6 · **Stav:** chat UI, Model Center foundation, Tool Gateway prototype a specifikace Bounty Document Intelligence
 
 ## Produktový cíl
 Uživatel zadá bounty program přirozeným jazykem. Systém načte pravidla, ověří scope, navrhne plán, provede povolený výzkum, zaznamená skutečné aktivity a vytvoří report s důkazy. Běžné ovládání probíhá přes chat, nikoli terminál.
@@ -37,15 +37,18 @@ Uživatel zadá bounty program přirozeným jazykem. Systém načte pravidla, ov
 **Výstup:** každá aktivní operace je doložitelná na originální verzi pravidel.
 
 ## Fáze 3 — Tool Gateway a první externí arzenál
-- [ ] Lokální Tool Registry a validované manifesty.
-- [ ] Typovaný požadavek a výsledek nástroje.
-- [ ] Subprocess bez shellu a bez caller-supplied executable.
-- [ ] Úzký HTTPS metadata adapter; ostatní nástroje zůstávají vypnuté.
-- [ ] Write-ahead hash-chain audit.
-- [ ] Izolované workery, resource limity, process-tree cleanup a egress enforcement.
+- [x] Lokální Tool Registry a validované manifesty.
+- [x] Typovaný požadavek a výsledek nástroje.
+- [x] Subprocess bez shellu a bez caller-supplied executable.
+- [x] Úzký HTTPS metadata adapter; ostatní nástroje zůstávají vypnuté.
+- [x] Write-ahead hash-chain audit s fsync a fail-stop při chybě zápisu.
+- [x] Linux process group, timeout, dočasný pracovní adresář a omezení stdout/stderr.
+- [x] Negativní testy scope a integrity auditu včetně souběžných appendů jedné instance.
+- [ ] CI musí potvrdit úspěšný běh testů.
 - [ ] Ověřit a připnout konkrétní release a checksum každého nástroje.
-- [ ] Adaptéry pro Subfinder, Amass, dnsx, httpx, Katana, Nmap, Nuclei, OWASP ZAP, ffuf, Gitleaks, Semgrep/OpenGrep a Schemathesis.
-- [ ] Redakce secrets, limity výstupů a normalizace výsledků.
+- [ ] Dokončit adaptery pro Subfinder, Amass, dnsx, httpx, Katana, Nmap, Nuclei, OWASP ZAP, ffuf, Gitleaks, Semgrep/OpenGrep a Schemathesis.
+- [ ] Skutečná VM/kontejner izolace, cgroups, read-only filesystem a egress enforcement.
+- [ ] Centrální audit pro více procesů, secret redaction a normalizace výsledků.
 
 ## Fáze 4 — vlastní RabbitHollow Intelligence
 1. RH-001 Scope Guardian
@@ -105,6 +108,7 @@ Mobile: MobSF, JADX, apktool, Frida. Binary: Ghidra, Rizin, angr. CTI: MISP, Ope
 - [x] Bezpečné stahování do staging adresáře.
 - [x] Kontrola SHA-256 pro definované artefakty.
 - [x] API katalogu, instalace a základní diagnostiky.
+- [x] Základní testy instalačního workflow.
 - [ ] GPU/VRAM a RAM profilování.
 - [ ] Runtime manager a LoRA adapter loading.
 - [ ] Inference smoke test a benchmarkovací sada.
@@ -118,15 +122,17 @@ Mobile: MobSF, JADX, apktool, Frida. Binary: Ghidra, Rizin, angr. CTI: MISP, Ope
 - [x] GLB loader, AnimationMixer a přechody animací.
 - [x] Explicitní chybový stav bez falešné náhradní postavy.
 - [x] Art direction a specifikace produkčního assetu.
-- [ ] Vytvořit high-quality stylized 3D character.
-- [ ] Retopology, UV, PBR materiály a rig.
+- [ ] Vytvořit high-quality stylized 3D character podle spritesheetu.
+- [ ] Retopology, UV, PBR materiály a rig těla/obličeje/uší/pláště.
 - [ ] Animace a napojení na reálné backend eventy.
+- [ ] Ověřit desktop i Android výkon.
 
 ## Kritéria pro první bounty pilot
 - Ověřená pravidla a podepsaný scope snapshot.
 - Každé aktivní pravidlo má provenienci k originálu.
 - Změna pravidel pozastaví dotčené operace a zneplatní staré granty.
-- Egress enforcement ve worker síti.
+- Egress enforcement ve worker síti; DNS pre-check nestačí.
+- Všechny aktivní operace přes Tool Gateway.
 - Každá operace má write-ahead audit.
 - STOP a deadline skutečně ukončují worker procesy.
 - Evidence obsahuje původní výstupy a provenance.
@@ -134,4 +140,4 @@ Mobile: MobSF, JADX, apktool, Frida. Binary: Ghidra, Rizin, angr. CTI: MISP, Ope
 - Pilot začíná s ručním schválením plánu a citlivých operací.
 
 ## Rizika
-Extrahované pravidlo není samo o sobě autorizace. Nejednoznačnost, rozpor nebo zastaralý snapshot znamená blokaci dotčených operací. Licence a aktuální stav nástrojů musí být ověřeny před přijetím. Výdělek z bounty není garantovaný.
+Extrahované pravidlo není samo o sobě autorizace. Nejednoznačnost, rozpor nebo zastaralý snapshot znamená blokaci dotčených operací. Licence a aktuální stav nástrojů musí být ověřeny před přijetím. Lokální model nemusí zvládnout složité plánování bez deterministických komponent. Výdělek z bounty není garantovaný.
