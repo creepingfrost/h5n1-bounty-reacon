@@ -15,6 +15,7 @@ Windows PC je hlavní hostitel a vlastní data, identity, klíče, modely, sessi
 - Chat, intent parser, planner, orchestrátor, model router a Research Memory.
 - LLM vrací strukturované návrhy akcí.
 - LLM nemá přímý shell ani přímý síťový přístup.
+- Model může vybírat jen registrované capabilities; názvy executable a argumenty sestavuje adapter.
 
 ### Model Center
 - Lokální, verzovaný a kontrolovaný katalog specializovaných modelů.
@@ -27,37 +28,49 @@ Windows PC je hlavní hostitel a vlastní data, identity, klíče, modely, sessi
 - Model nemá oprávnění měnit bezpečnostní policy ani přímo spouštět nástroje.
 
 ### Authorization Plane
-- Bounty Intelligence.
-- Scope Guardian.
-- Podepsaná session autorizace.
-- Policy engine a egress controller.
+- Bounty Intelligence načítá pravidla a vytváří versioned scope snapshot.
+- Scope Guardian validuje doménu, nástroj, operaci, expiraci a session.
+- Krátkodobý grant je svázán s programem, snapshot hashem, povolenými nástroji a expirací.
+- Egress controller je konečná síťová bezpečnostní hranice.
+- DNS pre-check není náhradou egress firewallu/proxy.
 
 ### Tool Plane
-- Tool Gateway.
-- Registry adapterů.
-- Izolovaní Linux workeři přes WSL2, kontejnery nebo VM.
-- Resource limity a network egress enforcement.
+- Tool Registry obsahuje validované manifesty schopností.
+- Tool Gateway přijímá typované požadavky a kontroluje scope.
+- Adapter sestavuje argv z pevného executable a allowlistovaných parametrů.
+- Proces se spouští bez shellu.
+- Linux workeři běží v izolované VM/kontejneru s resource limity.
+- Výstup se normalizuje a vrací jako strukturovaná data.
 
 ### Evidence Plane
-- Raw event log.
-- Normalizované výsledky.
-- Evidence store.
-- Hash chain.
-- Finding Validator a Report Generator.
+- Write-ahead audit před spuštěním nástroje.
+- Výsledek, exit code, čas a vazba na autorizaci.
+- Hash-chain JSONL v prototypu; produkčně append-only storage a podpisy.
+- Raw event log, evidence store, Finding Validator a Report Generator.
 
 ## Datový tok
 1. Uživatel zadá program a požadavek.
 2. Bounty Intelligence načte pravidla.
-3. Scope Guardian vytvoří scope snapshot.
-4. Nejasnosti se ručně vyřeší.
-5. Systém vydá krátkodobou session autorizaci.
-6. Planner navrhne plán z registrovaných schopností.
-7. Tool Gateway ověří každou operaci.
-8. Izolovaný worker provede povolenou činnost.
-9. Evidence Plane zaznamená události a důkazy.
+3. Scope Guardian vytvoří scope snapshot; nejasnosti vyžadují ruční vyřešení.
+4. Authorization Service vydá krátkodobý grant.
+5. Planner navrhne plán z registrovaných capabilities.
+6. Tool Gateway ověří každý požadavek a zapíše write-ahead audit.
+7. Adapter spustí konkrétní executable v izolovaném workeru.
+8. Egress proxy ověří skutečnou síťovou destinaci včetně DNS, redirectů a IP.
+9. Evidence Plane zaznamená výsledek a provenance.
 10. Correlator a Validator vyhodnotí kandidátní nálezy.
 11. Report Generator vytvoří report.
 12. Session Manager uzavře session a auditní souhrn.
+
+## Tool Gateway — implementační kontrakt
+- Klient posílá pouze tool ID, target, operation, parameters a timeout v pevném limitu.
+- Klient nesmí posílat executable, shell text ani libovolné argv.
+- Manifest určuje executable, capabilities, kategorii a enabled stav.
+- Adapter má vlastní allowlist parametrů a validaci typů.
+- Neznámý adapter, parametr, operace nebo vypnutý nástroj znamená deny.
+- Každá operace potřebuje grant pro konkrétní session a nástroj.
+- Audit se zapisuje před spuštěním. Nedostupný audit znamená zákaz spuštění.
+- Timeout a cleanup musí ukončit celý procesní strom; prototyp zatím řeší pouze základní proces.
 
 ## Model lifecycle
 1. Model Registry poskytne lokální manifest.
@@ -71,19 +84,16 @@ Windows PC je hlavní hostitel a vlastní data, identity, klíče, modely, sessi
 9. Benchmark Suite vyhodnotí doménové úlohy.
 10. Model Router zpřístupní model až po splnění acceptance policy.
 
-Chyba instalace nebo integrity znamená rollback. Model Doctor nesmí spouštět neznámé instalační skripty ani měnit Scope Guardian, egress policy nebo auditní konfiguraci.
-
 ## Síť
 - API defaultně pouze na 127.0.0.1.
 - LAN režim musí být explicitní a autentizovaný.
 - Vzdálený přístup přes Tailscale nebo WireGuard.
-- Žádné veřejně otevřené API porty.
 - Workeři mají default-deny egress.
-- DNS, redirecty a cílové IP se znovu validují.
+- DNS, redirecty a cílové IP se kontrolují na egress hranici.
 - Loopback, private, link-local a metadata adresy jsou blokovány mimo výslovně povolenou laboratoř.
 
 ## Android
-Zobrazuje stav PC, session, program, scope, skutečné tool call události, cíl, výsledek, deadline a důkazy. STOP je potvrzen pouze po acknowledgement hostitele. Při ztrátě spojení se zobrazuje nepotvrzený stav.
+Zobrazuje stav PC, session, program, scope, skutečné tool call události, cíl, výsledek, deadline a důkazy. STOP je potvrzen pouze po acknowledgement hostitele.
 
 ## Identita
 Datový model může obsahovat users, credentials, devices, sessions, roles, projects, authorizations a audit_events. Hesla Argon2id, recovery kódy pouze jako hashe. Zařízení mají vlastní kryptografickou identitu. Registrace uživatele neuděluje oprávnění k cíli.
@@ -104,8 +114,6 @@ Datový model může obsahovat users, credentials, devices, sessions, roles, pro
 | Remote | Tailscale nebo WireGuard |
 | Android | Kotlin nebo React Native |
 
-Nedávat do MVP Redis, Celery ani další infrastrukturu bez prokázané potřeby.
-
 ## Režimy
 - Local online: lokální systém i externí zdroje.
 - Local offline/LAN: UI, DB, lokální modely a laboratoře; bez externího bounty ingestion a internetových cílů.
@@ -113,3 +121,6 @@ Nedávat do MVP Redis, Celery ani další infrastrukturu bez prokázané potřeb
 
 ## Fail-safe
 Nedostupný Scope Guardian, egress policy nebo audit store znamená stop aktivní práce. Expirace session odmítne nové úlohy a bezpečně přeruší běžící operace. Worker bez heartbeat se izoluje a ukončí podle watchdog policy.
+
+## Stav implementace
+Tool Gateway a Scope Guardian jsou zatím vývojový základ. Chybí podepsané granty, egress enforcement, izolované workery, process-tree cleanup, secret redaction, API integrace a nezávislé bezpečnostní review. Není schválen pro bounty provoz.
