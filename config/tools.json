@@ -1,0 +1,26 @@
+{
+  "tools": [
+    {
+      "id": "httpx-probe",
+      "name": "ProjectDiscovery httpx (safe probe profile)",
+      "category": "web",
+      "executable": "httpx",
+      "version": "pin-before-enable",
+      "description": "Narrow HTTP metadata probe. No crawling, fuzzing or exploitation.",
+      "capabilities": ["http.metadata", "http.status", "http.title"],
+      "requires_network": true,
+      "enabled": false
+    },
+    {
+      "id": "nmap",
+      "name": "Nmap",
+      "category": "recon",
+      "executable": "nmap",
+      "version": "pin-before-enable",
+      "description": "Network inventory; adapter is not yet implemented.",
+      "capabilities": ["network.host-discovery", "network.service-detection"],
+      "requires_network": true,
+      "enabled": false
+    }
+  ]
+}
