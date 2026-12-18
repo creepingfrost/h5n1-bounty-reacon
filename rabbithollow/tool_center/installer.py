@@ -71,7 +71,7 @@ class ToolInstaller:
         manifest = self.registry.get(tool_id)
         if not accept_license:
             return ToolInstallResult(tool_id=tool_id,status=ToolInstallStatus.FAILED,message="Instalace vyžaduje výslovné potvrzení licence.")
-        if manifest.provider != "github" or not manifest.enabled:
+        if manifest.provider != "github" or not manifest.installable:
             return ToolInstallResult(tool_id=tool_id,status=ToolInstallStatus.FAILED,message="Nástroj není v katalogu schválen k instalaci.")
         key = self.platform_key()
         asset_name = manifest.asset.asset_by_platform.get(key)
