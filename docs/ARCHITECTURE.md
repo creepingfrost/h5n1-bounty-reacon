@@ -1,4 +1,4 @@
-# RabbitHollow — cílová architektura
+# H5N1 Bounty Recon — cílová architektura
 
 ## Přehled
 Windows PC je hlavní hostitel a vlastní data, identity, klíče, modely, session a workery. Android je spárovaný klient pro chat, monitoring, schvalování a nouzové zastavení.

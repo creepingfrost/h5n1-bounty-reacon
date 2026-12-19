@@ -1,4 +1,4 @@
-# RabbitHollow — plán vývoje
+# H5N1 Bounty Recon — plán vývoje
 
 **Verze:** 0.6 · **Stav:** chat UI, Model Center, Tool Center a první Bounty Document Vault
 
@@ -55,23 +55,23 @@ Uživatel zadá bounty program přirozeným jazykem. Systém načte pravidla, ov
 - [ ] Skutečná VM/kontejner izolace, cgroups, read-only filesystem a egress enforcement.
 - [ ] Centrální audit pro více procesů, secret redaction a normalizace výsledků.
 
-## Fáze 4 — vlastní RabbitHollow Intelligence
-1. RH-001 Scope Guardian
-2. RH-002 Bounty Intelligence
-3. RH-003 Asset Graph
-4. RH-004 Recon Fusion
-5. RH-005 Endpoint Intelligence
-6. RH-006 JS Intelligence
-7. RH-007 API Behavior Mapper
-8. RH-008 AuthZ Researcher
-9. RH-009 Vulnerability Correlator
-10. RH-010 Finding Validator
-11. RH-011 False Positive Filter
-12. RH-012 Evidence Collector
-13. RH-013 Attack Path Analyzer
-14. RH-014 Research Memory
-15. RH-015 Report Intelligence
-16. RH-016 Session Watchdog
+## Fáze 4 — vlastní H5N1 Bounty Recon Intelligence
+1. H5N1-001 Scope Guardian
+2. H5N1-002 Bounty Intelligence
+3. H5N1-003 Asset Graph
+4. H5N1-004 Recon Fusion
+5. H5N1-005 Endpoint Intelligence
+6. H5N1-006 JS Intelligence
+7. H5N1-007 API Behavior Mapper
+8. H5N1-008 AuthZ Researcher
+9. H5N1-009 Vulnerability Correlator
+10. H5N1-010 Finding Validator
+11. H5N1-011 False Positive Filter
+12. H5N1-012 Evidence Collector
+13. H5N1-013 Attack Path Analyzer
+14. H5N1-014 Research Memory
+15. H5N1-015 Report Intelligence
+16. H5N1-016 Session Watchdog
 
 ## Fáze 5 — orchestrátor a autonomní výzkum
 - [ ] Chat → typovaný plán → policy check → Tool Gateway.

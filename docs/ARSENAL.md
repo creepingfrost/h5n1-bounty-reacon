@@ -1,4 +1,4 @@
-# RabbitHollow Arsenal Registry
+# H5N1 Bounty Recon Arsenal Registry
 
 **Stav:** kandidátní katalog. Položka v katalogu není automaticky instalovaná, schválená ani povolená.
 
@@ -126,28 +126,28 @@ Stavy: candidate, research, approved, integrated, enabled, rejected.
 | NeMo Guardrails | https://github.com/NVIDIA/NeMo-Guardrails | Guardrails |
 | promptfoo | https://github.com/promptfoo/promptfoo | LLM evals a red teaming |
 
-## RabbitHollow Native Tools
+## H5N1 Bounty Recon — nativní moduly
 
 Vlastní moduly nejsou wrappery. Každý má vlastní logiku, datový model, testy a odpovědnost.
 
 | ID | Modul | Odpovědnost | Priorita |
 |---|---|---|---|
-| RH-001 | Scope Guardian | Autorizační rozhodování | P0 |
-| RH-002 | Bounty Intelligence | Extrakce pravidel a scope | P0 |
-| RH-003 | Asset Graph | Graf aktiv a vztahů | P1 |
-| RH-004 | Recon Fusion | Normalizace výsledků | P1 |
-| RH-005 | Endpoint Intelligence | Klasifikace endpointů | P1 |
-| RH-006 | JS Intelligence | Analýza JS artefaktů | P2 |
-| RH-007 | API Behavior Mapper | Model API a stavů | P1 |
-| RH-008 | AuthZ Researcher | Analýza autorizace | P1 |
-| RH-009 | Vulnerability Correlator | Korelace signálů | P1 |
-| RH-010 | Finding Validator | Reprodukovatelnost nálezů | P0 |
-| RH-011 | False Positive Filter | Kvalifikace falešných pozitiv | P1 |
-| RH-012 | Evidence Collector | Důkazy a provenance | P0 |
-| RH-013 | Attack Path Analyzer | Korelace potvrzených slabin | P2 |
-| RH-014 | Research Memory | Dlouhodobý stav výzkumu | P1 |
-| RH-015 | Report Intelligence | Reporty s důkazy | P1 |
-| RH-016 | Session Watchdog | Deadline, STOP a health | P0 |
+| H5N1-001 | Scope Guardian | Autorizační rozhodování | P0 |
+| H5N1-002 | Bounty Intelligence | Extrakce pravidel a scope | P0 |
+| H5N1-003 | Asset Graph | Graf aktiv a vztahů | P1 |
+| H5N1-004 | Recon Fusion | Normalizace výsledků | P1 |
+| H5N1-005 | Endpoint Intelligence | Klasifikace endpointů | P1 |
+| H5N1-006 | JS Intelligence | Analýza JS artefaktů | P2 |
+| H5N1-007 | API Behavior Mapper | Model API a stavů | P1 |
+| H5N1-008 | AuthZ Researcher | Analýza autorizace | P1 |
+| H5N1-009 | Vulnerability Correlator | Korelace signálů | P1 |
+| H5N1-010 | Finding Validator | Reprodukovatelnost nálezů | P0 |
+| H5N1-011 | False Positive Filter | Kvalifikace falešných pozitiv | P1 |
+| H5N1-012 | Evidence Collector | Důkazy a provenance | P0 |
+| H5N1-013 | Attack Path Analyzer | Korelace potvrzených slabin | P2 |
+| H5N1-014 | Research Memory | Dlouhodobý stav výzkumu | P1 |
+| H5N1-015 | Report Intelligence | Reporty s důkazy | P1 |
+| H5N1-016 | Session Watchdog | Deadline, STOP a health | P0 |
 
 ## Manifest každého nástroje
 

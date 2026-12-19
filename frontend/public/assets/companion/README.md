@@ -1,4 +1,4 @@
-# RabbitHollow Companion — finální 3D asset
+# H5N1 Bounty Recon Companion — finální 3D asset
 
 Umístění runtime assetu: `rabbithollow-pet.glb` (tento soubor zatím záměrně není přítomen).
 

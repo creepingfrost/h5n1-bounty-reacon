@@ -1,4 +1,4 @@
-# RabbitHollow UI
+# H5N1 Bounty Recon UI
 
 React + TypeScript + Vite + Three.js UI foundation.
 

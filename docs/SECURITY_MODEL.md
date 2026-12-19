@@ -1,4 +1,4 @@
-# RabbitHollow — bezpečnostní model
+# H5N1 Bounty Recon — bezpečnostní model
 
 ## Základní pravidlo
 Autentizace uživatele není autorizace cíle. Přihlášený uživatel může používat systém, ale aktivní testování konkrétního cíle vyžaduje ověřené oprávnění, konkrétní scope a povolenou techniku.

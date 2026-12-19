@@ -1,4 +1,4 @@
-# RabbitHollow Companion — produkční 3D postava
+# H5N1 Bounty Recon Companion — produkční 3D postava
 
 ## Cíl
 V LLM chatu má být trvale přítomný vlastní 3D společník podle uživatelem dodaného spritesheetu: malý bílý králík s červenými vnitřky uší a výrazným červeným pláštěm. Výsledkem má být asset na úrovni stylizované herní postavy, nikoli statický obrázek, billboard, AI image-to-3D mesh nebo procedurální low-poly náhražka.
