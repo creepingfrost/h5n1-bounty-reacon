@@ -133,3 +133,35 @@ async def test_stop_cancels_active_tool_execution():
     result = await task
     assert result.status is AgentRunStatus.STOPPED
     assert run.active_task is None
+
+
+@pytest.mark.asyncio
+async def test_model_timeout_fails_run():
+    class HangingModel:
+        async def propose(self, *, objective, context):
+            await asyncio.Event().wait()
+
+    runtime = AgentRuntime(HangingModel(), Gateway(), {"s1": grant()}, model_timeout_seconds=0.01)
+    run = await runtime.start(session_id="s1", objective="Check target")
+    result = await runtime.execute(run.run_id)
+    assert result.status is AgentRunStatus.FAILED
+    assert any(event["event_type"] == "run.failed" for event in result.events)
+
+
+@pytest.mark.asyncio
+async def test_stop_cancels_model_inference():
+    class HangingModel:
+        async def propose(self, *, objective, context):
+            await asyncio.Event().wait()
+
+    runtime = AgentRuntime(HangingModel(), Gateway(), {"s1": grant()}, model_timeout_seconds=10)
+    run = await runtime.start(session_id="s1", objective="Check target")
+    task = asyncio.create_task(runtime.execute(run.run_id))
+    for _ in range(20):
+        if run.active_task is not None:
+            break
+        await asyncio.sleep(0)
+    await runtime.stop(run.run_id)
+    result = await task
+    assert result.status is AgentRunStatus.STOPPED
+    assert run.active_task is None
