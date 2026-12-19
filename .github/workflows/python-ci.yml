@@ -13,12 +13,15 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-        with:
-          # Resolve the event ref instead of passing the repository's SHA-256
-          # object ID directly to git-fetch (not supported by all runners yet).
-          ref: ${{ github.ref }}
+      - name: Checkout SHA-256 repository
+        env:
+          REPOSITORY: ${{ github.repository }}
+          REF: ${{ github.ref }}
+        run: |
+          git init --object-format=sha256
+          git remote add origin "https://github.com/${REPOSITORY}.git"
+          git fetch --no-tags --depth=1 origin "${REF}"
+          git checkout --detach FETCH_HEAD
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
