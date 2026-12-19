@@ -52,8 +52,10 @@ def parse_chat_intake(message: str) -> list[IntakeTarget]:
     candidates: list[str] = []
     candidates.extend(match.group(0) for match in _URL_RE.finditer(message))
     candidates.extend(match.group(0) for match in _PATH_RE.finditer(message))
+    url_spans = [match.span() for match in _URL_RE.finditer(message)]
     for match in _DOMAIN_RE.finditer(message):
-        candidates.append(match.group(0))
+        if not any(start <= match.start() < end for start, end in url_spans):
+            candidates.append(match.group(0))
 
     results: list[IntakeTarget] = []
     seen: set[tuple[str, str]] = set()
