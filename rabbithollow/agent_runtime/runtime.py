@@ -133,6 +133,8 @@ class AgentRuntime:
         except asyncio.CancelledError:
             run.status = AgentRunStatus.STOPPED
             await self._event(run, "run.cancelled")
+            if run.stop_requested:
+                return run
             raise
         except (ValidationError, ValueError, PermissionError, RuntimeError) as exc:
             run.status = AgentRunStatus.FAILED
