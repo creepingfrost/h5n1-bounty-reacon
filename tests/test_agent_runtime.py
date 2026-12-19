@@ -141,7 +141,7 @@ async def test_model_timeout_fails_run():
         async def propose(self, *, objective, context):
             await asyncio.Event().wait()
 
-    runtime = AgentRuntime(HangingModel(), Gateway(), {"s1": grant()}, model_timeout_seconds=0.01)
+    runtime = AgentRuntime(HangingModel(), Gateway(), {"s1": grant()}, model_timeout_seconds=1)
     run = await runtime.start(session_id="s1", objective="Check target")
     result = await runtime.execute(run.run_id)
     assert result.status is AgentRunStatus.FAILED
