@@ -28,6 +28,7 @@ class AgentRun:
     events: list[dict[str, Any]] = field(default_factory=list)
     results: list[ToolResult] = field(default_factory=list)
     stop_requested: bool = False
+    active_task: asyncio.Task | None = field(default=None, repr=False)
     _lock: asyncio.Lock = field(default_factory=asyncio.Lock, repr=False)
 
 
@@ -77,6 +78,9 @@ class AgentRuntime:
             run.stop_requested = True
             if run.status in (AgentRunStatus.CREATED, AgentRunStatus.RUNNING):
                 run.status = AgentRunStatus.STOPPED
+            active = run.active_task
+            if active is not None and not active.done() and active is not asyncio.current_task():
+                active.cancel()
             await self._event(run, "run.stop_requested")
         return run
 
@@ -109,7 +113,11 @@ class AgentRuntime:
                 await self._event(run, "tool.requested", step=index, tool_id=step.tool_id,
                                   operation=step.operation, target=step.target,
                                   rationale=step.rationale)
-                result = await self.gateway.execute(request)
+                run.active_task = asyncio.create_task(self.gateway.execute(request))
+                try:
+                    result = await run.active_task
+                finally:
+                    run.active_task = None
                 run.results.append(result)
                 await self._event(run, "tool.result", step=index, request_id=result.request_id,
                                   status=result.status, exit_code=result.exit_code,
