@@ -1,4 +1,4 @@
-# RabbitHollow — Model Center
+# H5N1 Bounty Recon — Model Center
 
 ## Cíl
 Lokální správa specializovaných bezpečnostních modelů. Uživatel vybere katalogový model a spustí instalaci jedním požadavkem. Hostitel zajistí stažení, kontrolu integrity, runtime, inference testy a diagnostiku. Model nikdy nezíská přímá oprávnění k shellu ani cílové síti.
@@ -25,7 +25,7 @@ Zatím není implementováno:
 Stažení není totéž co funkční model. Stav downloaded se nesmí zobrazovat jako ready.
 
 ## Modely
-VEXT Pentest-7B je experimentální kandidát a LoRA adapter nad Qwen2.5-7B-Instruct. Jeho deklarované výsledky jsou self-reported. Před nasazením je nutné ověřit konkrétní commit, licenční soubory, základní model, adapter, kompatibilitu a vlastní benchmark RabbitHollow.
+VEXT Pentest-7B je experimentální kandidát a LoRA adapter nad Qwen2.5-7B-Instruct. Jeho deklarované výsledky jsou self-reported. Před nasazením je nutné ověřit konkrétní commit, licenční soubory, základní model, adapter, kompatibilitu a vlastní benchmark H5N1 Bounty Recon.
 
 ## Bezpečnostní pravidla
 1. Katalog je lokální a kontrolovaný; klient neposílá URL, revision ani příkazy.

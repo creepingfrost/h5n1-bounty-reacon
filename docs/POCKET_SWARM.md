@@ -5,7 +5,7 @@
 
 ## Produktový záměr
 
-Pocket Swarm je vizuální režim RabbitHollow pro rychlé sledování stavu swarmu. Maskot a statistiky musí reagovat na skutečné události Agent Runtime. Dokud backend není připojen, UI musí jasně zobrazovat offline/preview stav a nesmí předstírat běžící agenty.
+Pocket Swarm je vizuální režim H5N1 Bounty Recon pro rychlé sledování stavu swarmu. Maskot a statistiky musí reagovat na skutečné události Agent Runtime. Dokud backend není připojen, UI musí jasně zobrazovat offline/preview stav a nesmí předstírat běžící agenty.
 
 ## UX režimy
 

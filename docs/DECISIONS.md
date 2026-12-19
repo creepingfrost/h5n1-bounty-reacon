@@ -1,11 +1,11 @@
-# RabbitHollow — rozhodnutí a otevřené otázky
+# H5N1 Bounty Recon — rozhodnutí a otevřené otázky
 
 Tento dokument zachycuje směr po konzultaci. Návrhy nejsou automaticky implementované.
 
 ## Rozhodnutí
 
 ### D-001 — Osobní výzkumný projekt
-RabbitHollow je osobní interní projekt pro autorizovaný bug bounty výzkum, nikoli plánovaný komerční SaaS.
+H5N1 Bounty Recon je osobní interní projekt pro autorizovaný bug bounty výzkum, nikoli plánovaný komerční SaaS.
 
 ### D-002 — PC jako hlavní hostitel
 Windows PC vlastní data, modely, session, klíče a workery. Android je klient.

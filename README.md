@@ -1,4 +1,4 @@
-# RabbitHollow
+# H5N1 Bounty Recon
 
 Osobní, self-hosted výzkumná platforma pro autorizovaný bug bounty a bezpečnostní výzkum.
 
@@ -36,4 +36,4 @@ Osobní, self-hosted výzkumná platforma pro autorizovaný bug bounty a bezpeč
 7. Auditovatelná session, backendový deadline a nouzový STOP.
 8. Report s reprodukovatelnými důkazy.
 
-RabbitHollow není neomezený scanner libovolných cílů a negarantuje příjem z bounty.
+H5N1 Bounty Recon není neomezený scanner libovolných cílů a negarantuje příjem z bounty.
