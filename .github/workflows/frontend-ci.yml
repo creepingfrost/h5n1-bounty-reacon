@@ -2,7 +2,7 @@ name: Frontend CI
 
 on:
   push:
-    branches: ["main", "feature/**"]
+    branches: ["main", "feature/**", "product/**"]
   pull_request:
     branches: ["main"]
 
@@ -18,11 +18,17 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          # Resolve the event ref instead of passing the repository's SHA-256
+          # object ID directly to git-fetch (not supported by all runners yet).
+          ref: ${{ github.ref }}
       - name: Set up Node
         uses: actions/setup-node@v4
         with:
           node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
       - name: Install dependencies
-        run: npm install --no-audit --no-fund
+        run: npm ci --no-audit --no-fund
       - name: Typecheck and build
         run: npm run build
