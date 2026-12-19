@@ -6,6 +6,7 @@ from urllib.parse import urlsplit
 
 _URL_RE = re.compile(r"https?://[^\s<>\"']+", re.IGNORECASE)
 _DOMAIN_RE = re.compile(r"(?<![@\w.-])(?:[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?\.)+[A-Za-z]{2,63}(?![\w.-])")
+_IPV4_RE = re.compile(r"(?<![\\w:])(?:\\d{1,3}\\.){3}\\d{1,3}(?![\\w:])")
 _PATH_RE = re.compile(r"""(?<!\w)(?:[A-Za-z]:\\[^\s\"']+|/(?:[^\s\"']+/)*[^\s\"']+|\.{1,2}/[^\s\"']+)""")
 
 
@@ -52,6 +53,7 @@ def parse_chat_intake(message: str) -> list[IntakeTarget]:
     candidates: list[str] = []
     candidates.extend(match.group(0) for match in _URL_RE.finditer(message))
     candidates.extend(match.group(0) for match in _PATH_RE.finditer(message))
+    candidates.extend(match.group(0) for match in _IPV4_RE.finditer(message))
     url_spans = [match.span() for match in _URL_RE.finditer(message)]
     for match in _DOMAIN_RE.finditer(message):
         if not any(start <= match.start() < end for start, end in url_spans):
