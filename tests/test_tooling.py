@@ -102,7 +102,7 @@ def test_audit_hash_chain_detects_tampering(tmp_path: Path):
     audit.append({"event": "one"})
     audit.append({"event": "two"})
     HashChainAudit(path)
-    content = path.read_text().replace('"event": "two"', '"event": "tampered"')
+    content = path.read_text().replace('"two"', '"tampered"')
     path.write_text(content)
     with pytest.raises(RuntimeError):
         HashChainAudit(path)
