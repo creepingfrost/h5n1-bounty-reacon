@@ -47,7 +47,7 @@ def create_router(runtime: AgentRuntime) -> APIRouter:
                 while cursor < len(run.events):
                     event = run.events[cursor]
                     cursor += 1
-                    yield f"id: {event['sequence']}\\nevent: {event['event_type']}\\ndata: {json.dumps(event, ensure_ascii=False)}\\n\\n"
+                    yield f"id: {event['sequence']}\nevent: {event['event_type']}\ndata: {json.dumps(event, ensure_ascii=False)}\n\n"
                 if run.status.value in {"completed", "stopped", "failed"} and cursor >= len(run.events):
                     break
                 await asyncio.sleep(0.25)
