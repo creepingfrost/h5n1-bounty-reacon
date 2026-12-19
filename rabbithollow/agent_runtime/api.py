@@ -1,4 +1,7 @@
+import asyncio
+import json
 from fastapi import APIRouter, BackgroundTasks, HTTPException
+from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, ConfigDict, Field
 
 from .runtime import AgentRuntime
@@ -30,6 +33,27 @@ def create_router(runtime: AgentRuntime) -> APIRouter:
             return _serialize(runtime.get(run_id))
         except KeyError as exc:
             raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+    @router.get("/runs/{run_id}/events")
+    async def stream_events(run_id: str):
+        try:
+            run = runtime.get(run_id)
+        except KeyError as exc:
+            raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+        async def event_stream():
+            cursor = 0
+            while True:
+                while cursor < len(run.events):
+                    event = run.events[cursor]
+                    cursor += 1
+                    yield f"id: {event['sequence']}\\nevent: {event['event_type']}\\ndata: {json.dumps(event, ensure_ascii=False)}\\n\\n"
+                if run.status.value in {"completed", "stopped", "failed"} and cursor >= len(run.events):
+                    break
+                await asyncio.sleep(0.25)
+
+        return StreamingResponse(event_stream(), media_type="text/event-stream",
+                                 headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
 
     @router.post("/runs/{run_id}/stop")
     async def stop_run(run_id: str):
