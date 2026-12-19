@@ -38,3 +38,25 @@ def test_crypto_catalog_rejects_non_container_tool(tmp_path):
 
     with pytest.raises(CryptoCatalogError):
         CryptoToolRegistry(path)
+
+
+def test_crypto_lab_api_exposes_catalog_and_profiles():
+    from fastapi import FastAPI
+    from fastapi.testclient import TestClient
+    from rabbithollow.crypto_lab.api import create_router
+
+    app = FastAPI()
+    app.include_router(create_router(ROOT / "config" / "crypto-tools.json"))
+    client = TestClient(app)
+
+    tools_response = client.get("/api/crypto-lab/tools")
+    assert tools_response.status_code == 200
+    assert len(tools_response.json()) == 6
+
+    profile_response = client.get("/api/crypto-lab/profiles")
+    assert profile_response.status_code == 200
+    assert {item["id"] for item in profile_response.json()} == {
+        "smart-contract-audit", "contract-fuzzing", "crypto-api-audit"
+    }
+
+    assert client.get("/api/crypto-lab/tools/not-installed").status_code == 404
