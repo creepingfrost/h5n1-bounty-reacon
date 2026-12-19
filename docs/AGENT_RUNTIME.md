@@ -59,3 +59,7 @@ Ollama proměnné prostředí: RH_OLLAMA_URL (výchozí http://127.0.0.1:11434) 
 3. Tool Gateway zůstává jediným místem spuštění externího nástroje.
 4. Neexistující grant, zakázaný nástroj, nevalidní parametr nebo selhání auditu znamená odmítnutí.
 5. Nález se nesmí označit jako potvrzený jen na základě textu modelu; tato vrstva zatím žádné findings nevytváří.
+
+## Evidence a nálezy
+
+Modul `rabbithollow.agent_runtime.evidence` přidává content-addressed úložiště přesných bajtů (`EvidenceStore`) a konzervativní posouzení kandidátních nálezů (`FindingValidator`). Identifikátor důkazu je SHA-256 obsahu; duplicitní obsah se deduplikuje a změněné bajty neprojdou kontrolou integrity. `FindingCandidate` musí odkazovat alespoň na jeden důkaz. Výsledek s integritně ověřeným důkazem má vždy stav `needs_review`, nikdy automaticky `confirmed`: kryptografická integrita dokládá nezměněnost artefaktu, nikoli pravdivost interpretace ani bezpečnostní dopad.
