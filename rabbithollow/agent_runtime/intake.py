@@ -6,7 +6,7 @@ from urllib.parse import urlsplit
 
 _URL_RE = re.compile(r"https?://[^\s<>\"']+", re.IGNORECASE)
 _DOMAIN_RE = re.compile(r"(?<![@\w.-])(?:[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?\.)+[A-Za-z]{2,63}(?![\w.-])")
-_IPV4_RE = re.compile(r"(?<![\\w:])(?:\\d{1,3}\\.){3}\\d{1,3}(?![\\w:])")
+_IPV4_RE = re.compile(r"(?<![\w:])(?:\d{1,3}\.){3}\d{1,3}(?![\w:])")
 _PATH_RE = re.compile(r"""(?<!\w)(?:[A-Za-z]:\\[^\s\"']+|/(?:[^\s\"']+/)*[^\s\"']+|\.{1,2}/[^\s\"']+)""")
 
 
