@@ -5,6 +5,13 @@ from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, ConfigDict, Field
 
 from .runtime import AgentRuntime
+from .intake import parse_chat_intake
+
+
+class ChatIntakeRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    session_id: str = Field(min_length=1, max_length=128)
+    message: str = Field(min_length=1, max_length=8000)
 
 
 class StartRunRequest(BaseModel):
@@ -15,6 +22,25 @@ class StartRunRequest(BaseModel):
 
 def create_router(runtime: AgentRuntime) -> APIRouter:
     router = APIRouter(prefix="/api/agent", tags=["agent-runtime"])
+
+    @router.post("/intake/preview")
+    async def preview_intake(request: ChatIntakeRequest):
+        if request.session_id not in runtime.grants:
+            raise HTTPException(status_code=403, detail="Session nemá scope autorizaci.")
+        try:
+            targets = parse_chat_intake(request.message)
+        except ValueError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+        return {
+            "status": "needs_target" if not targets else "needs_authorization",
+            "message": request.message,
+            "targets": [
+                {"kind": item.kind, "value": item.value, "handling": item.handling,
+                 "authorization": item.authorization}
+                for item in targets
+            ],
+            "execution_started": False,
+        }
 
     @router.post("/runs")
     async def start_run(request: StartRunRequest, background_tasks: BackgroundTasks):
