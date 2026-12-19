@@ -51,12 +51,20 @@ def parse_chat_intake(message: str) -> list[IntakeTarget]:
         raise ValueError("Zpráva musí mít 1 až 8000 znaků.")
 
     candidates: list[str] = []
-    candidates.extend(match.group(0) for match in _URL_RE.finditer(message))
-    candidates.extend(match.group(0) for match in _PATH_RE.finditer(message))
-    candidates.extend(match.group(0) for match in _IPV4_RE.finditer(message))
-    url_spans = [match.span() for match in _URL_RE.finditer(message)]
+    url_matches = list(_URL_RE.finditer(message))
+    ip_matches = list(_IPV4_RE.finditer(message))
+    url_spans = [match.span() for match in url_matches]
+    ip_spans = [match.span() for match in ip_matches]
+    candidates.extend(match.group(0) for match in url_matches)
+    candidates.extend(
+        match.group(0) for match in _PATH_RE.finditer(message)
+        if not any(start <= match.start() < end for start, end in url_spans)
+    )
+    candidates.extend(match.group(0) for match in ip_matches)
     for match in _DOMAIN_RE.finditer(message):
-        if not any(start <= match.start() < end for start, end in url_spans):
+        inside_url = any(start <= match.start() < end for start, end in url_spans)
+        inside_ip = any(start <= match.start() and match.end() <= end for start, end in ip_spans)
+        if not inside_url and not inside_ip:
             candidates.append(match.group(0))
 
     results: list[IntakeTarget] = []
