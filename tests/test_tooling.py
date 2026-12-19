@@ -1,4 +1,5 @@
 import asyncio
+import json
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 import pytest
@@ -102,8 +103,12 @@ def test_audit_hash_chain_detects_tampering(tmp_path: Path):
     audit.append({"event": "one"})
     audit.append({"event": "two"})
     HashChainAudit(path)
-    content = path.read_text().replace('"event": "two"', '"event": "tampered"')
-    path.write_text(content)
+    records = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()]
+    records[1]["event"]["event"] = "tampered"
+    path.write_text(
+        "".join(json.dumps(record, ensure_ascii=False, separators=(",", ":")) + "\n" for record in records),
+        encoding="utf-8",
+    )
     with pytest.raises(RuntimeError):
         HashChainAudit(path)
 
