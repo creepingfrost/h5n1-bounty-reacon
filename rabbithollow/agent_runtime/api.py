@@ -1,4 +1,4 @@
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, BackgroundTasks, HTTPException
 from pydantic import BaseModel, ConfigDict, Field
 
 from .runtime import AgentRuntime
@@ -14,10 +14,10 @@ def create_router(runtime: AgentRuntime) -> APIRouter:
     router = APIRouter(prefix="/api/agent", tags=["agent-runtime"])
 
     @router.post("/runs")
-    async def start_run(request: StartRunRequest):
+    async def start_run(request: StartRunRequest, background_tasks: BackgroundTasks):
         try:
             run = await runtime.start(session_id=request.session_id, objective=request.objective)
-            run = await runtime.execute(run.run_id)
+            background_tasks.add_task(runtime.execute, run.run_id)
         except PermissionError as exc:
             raise HTTPException(status_code=403, detail=str(exc)) from exc
         except (ValueError, RuntimeError) as exc:
