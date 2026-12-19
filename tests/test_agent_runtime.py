@@ -111,3 +111,25 @@ async def test_audit_failure_prevents_model_execution():
     with pytest.raises(OSError):
         await runtime.start(session_id="s1", objective="Check target")
     assert model.calls == 0
+
+
+@pytest.mark.asyncio
+async def test_stop_cancels_active_tool_execution():
+    class SlowGateway(Gateway):
+        async def execute(self, request):
+            self.requests.append(request)
+            await asyncio.Event().wait()
+            raise AssertionError("unreachable")
+
+    gateway = SlowGateway()
+    runtime = AgentRuntime(Model(turn()), gateway, {"s1": grant()})
+    run = await runtime.start(session_id="s1", objective="Check target")
+    task = asyncio.create_task(runtime.execute(run.run_id))
+    for _ in range(20):
+        if run.active_task is not None:
+            break
+        await asyncio.sleep(0)
+    await runtime.stop(run.run_id)
+    result = await task
+    assert result.status is AgentRunStatus.STOPPED
+    assert run.active_task is None
