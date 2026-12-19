@@ -47,6 +47,7 @@ Ollama proměnné prostředí: RH_OLLAMA_URL (výchozí http://127.0.0.1:11434) 
 - Granty jsou předávány runtime jako in-memory objekty. Neexistuje podepisování grantů ani autorizační služba.
 - API router je opt-in, ale globální Control Plane zatím nemá autentizaci; před vystavením mimo důvěryhodný localhost musí být doplněna autentizace a autorizace.
 - Běhy i SSE události jsou v paměti; restart procesu je ztratí. Auditní záznamy zůstávají v hash-chain souboru.
+- Model inference má konfigurovatelný timeout (1–600 sekund) a STOP ruší i právě probíhající modelový požadavek.
 - Jeden modelový návrh se vykoná jako omezený plán; není implementováno iterativní plánování na základě výsledků, evidence validation ani report generation.
 - Tool Gateway stále vyžaduje samostatné egress enforcement. DNS pre-check sám o sobě neřeší DNS rebinding/TOCTOU.
 - STOP ruší aktivní asyncio task a spoléhá na ukončení procesu v Tool Gateway; distribuované cancellation není implementováno.
