@@ -7,8 +7,10 @@ from .registry import ModelRegistry, RegistryError
 from .schemas import InstallRequest
 from rabbithollow.tool_center.api import create_router as create_tool_router
 from rabbithollow.bounty_intelligence.api import create_router as create_bounty_router
+from rabbithollow.agent_runtime.api import create_router as create_agent_router
+from rabbithollow.agent_runtime.runtime import AgentRuntime
 
-def create_app(registry_path: Path | None = None, models_dir: Path | None = None, installer: ModelInstaller | None = None) -> FastAPI:
+def create_app(registry_path: Path | None = None, models_dir: Path | None = None, installer: ModelInstaller | None = None, agent_runtime: AgentRuntime | None = None) -> FastAPI:
     root = Path(__file__).resolve().parents[2]
     registry_path = registry_path or Path(os.getenv("RH_MODEL_REGISTRY", root / "config" / "models.json"))
     models_dir = models_dir or Path(os.getenv("RH_MODELS_DIR", Path.home() / ".rabbithollow" / "models"))
@@ -18,6 +20,9 @@ def create_app(registry_path: Path | None = None, models_dir: Path | None = None
     app = FastAPI(title="RabbitHollow Control Plane", version="0.2.0")
     app.include_router(create_tool_router())
     app.include_router(create_bounty_router())
+    # Agent API is opt-in: the host must inject a runtime with explicitly provisioned grants.
+    if agent_runtime is not None:
+        app.include_router(create_agent_router(agent_runtime))
 
     @app.get("/health")
     def health():
