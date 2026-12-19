@@ -35,11 +35,14 @@ class AgentRun:
 class AgentRuntime:
     """Bounded plan/execute loop. The model proposes; deterministic code disposes."""
     def __init__(self, model: ModelAdapter, gateway: ToolGateway, grants: dict[str, ScopeGrant],
-                 *, max_steps: int = 12, max_runs: int = 100):
+                 *, max_steps: int = 12, max_runs: int = 100, model_timeout_seconds: float = 120):
         if not 1 <= max_steps <= 12:
             raise ValueError("max_steps musí být v rozsahu 1 až 12.")
+        if not 1 <= model_timeout_seconds <= 600:
+            raise ValueError("model_timeout_seconds musí být v rozsahu 1 až 600.")
         self.model, self.gateway, self.grants = model, gateway, grants
         self.max_steps, self.max_runs = max_steps, max_runs
+        self.model_timeout_seconds = model_timeout_seconds
         self._runs: dict[str, AgentRun] = {}
         self._lock = asyncio.Lock()
 
@@ -92,7 +95,13 @@ class AgentRuntime:
             run.status = AgentRunStatus.RUNNING
             await self._event(run, "run.started")
         try:
-            turn = await self.model.propose(objective=run.objective, context=[])
+            run.active_task = asyncio.create_task(
+                self.model.propose(objective=run.objective, context=[])
+            )
+            try:
+                turn = await asyncio.wait_for(run.active_task, timeout=self.model_timeout_seconds)
+            finally:
+                run.active_task = None
             if not isinstance(turn, ModelTurn):
                 turn = ModelTurn.model_validate(turn)
             plan = turn.plan
