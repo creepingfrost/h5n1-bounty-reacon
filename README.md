@@ -2,7 +2,7 @@
 
 Osobní, self-hosted výzkumná platforma pro autorizovaný bug bounty a bezpečnostní výzkum.
 
-> Stav: první implementační základy Model Centeru, chatového UI a Tool Gateway. Bounty Document Intelligence je zatím specifikace, nikoliv hotový ingest/authorization modul. Agent ani 3D companion zatím nejsou dokončené.
+> Stav: první implementační základy Model Centeru, chatového UI a Tool Gateway. Bounty Document Intelligence je zatím specifikace, nikoliv hotový ingest/authorization modul. Agent ani 3D companion zatím nejsou dokončené. Probe Engine nyní obsahuje deterministickou analýzu šesti typů dodaných observací; aktivní síťové sondy a centrální integrace zůstávají další prací.
 
 ## Principy
 - Authorization first: aktivní testování pouze v ověřeném scope.
@@ -21,6 +21,7 @@ Osobní, self-hosted výzkumná platforma pro autorizovaný bug bounty a bezpeč
 - [Architektura](docs/ARCHITECTURE.md)
 - [Bezpečnostní model](docs/SECURITY_MODEL.md)
 - [Tool Gateway a Scope Guardian](docs/TOOL_GATEWAY.md)
+- [Probe Engine](docs/PROBE_ENGINE.md)
 - [Bounty Document Intelligence & Policy Vault](docs/BOUNTY_DOCUMENT_INTELLIGENCE.md)
 - [Rozhodnutí a otevřené otázky](docs/DECISIONS.md)
 - [Model Center](docs/MODEL_CENTER.md)
